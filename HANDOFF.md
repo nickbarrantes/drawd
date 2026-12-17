@@ -2,13 +2,19 @@
 
 ## Status
 
-Brainstorming the MVP. No code written, nothing committed beyond the
-initial template (`f680242 Initial Commit`). The previous session used the
-`superpowers:brainstorming` skill. Resume it, do not restart it.
+The user approved the MVP design on 2026-12-16:
+`docs/superpowers/specs/2026-12-16-flip-book-mvp-design.md`. No app code written yet.
+Next: the build plan, in `docs/superpowers/plans/`.
 
-**Waiting on the user's answer to:** "Who do you picture using this, and
-what are they making with it?" That answer sets frame and layer limits,
-layer-model depth, and export targets for the MVP.
+**Answers from the user so far:**
+
+- The app is for the user, or a hobbyist. A simple tool that gets out of the way.
+- The MVP must feel like a flip book more than anything.
+- Strokes stay live PencilKit strokes. The user turned down baking them into images,
+  because it felt too final. Fill is out of the first draft for the same reason.
+
+The spec replaces "Findings", "Open topics", and "Next steps" below where they differ.
+The `superpowers` skills are not installed on this Mac. Follow the steps by hand.
 
 ## What the user asked for
 
@@ -18,8 +24,6 @@ layer-model depth, and export targets for the MVP.
 - Be "very aware" of iPhone Duo support.
 - "Extremely MVVM" architecture, modeled on the thrum repo.
 - Use the thrum requirements system (the ledger and `reqs.sh`).
-
-The user has not yet said why they want it or who it is for.
 
 ## Repo state (`/Users/nick/source/drawd`)
 
@@ -62,7 +66,8 @@ Copy these from thrum if the new host does not have it:
    and drops frames. Live inking needs a written MVVM exception, like
    thrum's StoreKit one.
 3. **iPhone Duo** (announced 2026-09-09, press sources, no Apple dev docs
-   found then): 5.4" outer and 7.6" inner displays, both 120 Hz. Pencil
+   found then; Pencil support has since shipped in iOS 27.2, USB-C model only):
+   5.4" outer and 7.6" inner displays, both 120 Hz. Pencil
    announced for both screens "later in 2026", not at launch. Fold/unfold
    moves the app between compact and regular width; the canvas must keep
    zoom, scroll position, and current frame across the resize. Safe areas
