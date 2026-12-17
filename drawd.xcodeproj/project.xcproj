@@ -87,6 +87,12 @@
         "drawd",
       ],
       "build-phases": [
+        {
+          "kind": "script",
+          "name": "Lint the requirements ledger",
+          "shell": "/bin/sh",
+          "script": "cd \"$SRCROOT\" && ./reqs.sh --check --quiet",
+        },
         "compile-sources",
         "frameworks",
         "resources",
