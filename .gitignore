@@ -1,0 +1,6 @@
+.DS_Store
+xcuserdata/
+build/
+
+# Worktrees that the agent harness makes
+.claude/worktrees/

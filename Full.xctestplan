@@ -1,0 +1,29 @@
+{
+  "configurations" : [
+    {
+      "id" : "424C7FCA-38BF-402C-BCB5-5C4516CF5AB5",
+      "name" : "Default",
+      "options" : {}
+    }
+  ],
+  "defaultOptions" : {},
+  "testTargets" : [
+    {
+      "parallelizable" : false,
+      "target" : {
+        "containerPath" : "container:drawd.xcodeproj",
+        "identifier" : "010CEAF830AD7F78006DAEB9",
+        "name" : "drawdTests"
+      }
+    },
+    {
+      "parallelizable" : false,
+      "target" : {
+        "containerPath" : "container:drawd.xcodeproj",
+        "identifier" : "010CEB0230AD7F78006DAEB9",
+        "name" : "drawdUITests"
+      }
+    }
+  ],
+  "version" : 1
+}

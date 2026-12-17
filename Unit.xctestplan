@@ -1,0 +1,21 @@
+{
+  "configurations" : [
+    {
+      "id" : "CB0413BD-C9C8-475A-A75C-C0DE04DF4BEA",
+      "name" : "Default",
+      "options" : {}
+    }
+  ],
+  "defaultOptions" : {},
+  "testTargets" : [
+    {
+      "parallelizable" : false,
+      "target" : {
+        "containerPath" : "container:drawd.xcodeproj",
+        "identifier" : "010CEAF830AD7F78006DAEB9",
+        "name" : "drawdTests"
+      }
+    }
+  ],
+  "version" : 1
+}
