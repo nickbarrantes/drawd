@@ -14,10 +14,11 @@ For the rules you must follow when you edit a ledger file, read
 | Area | ID | Scope |
 |---|---|---|
 | [launch-and-composition](launch-and-composition.md) | `APP` | App start, the Info.plist, how the app hands out its services, and preferences. |
+| [layout](layout.md) | `LAY` | Where the parts of the editor go on each device, the fold of the iPhone Duo, and what a fold or a rotation keeps. |
 
 These areas join the table and the block below with their first source file, because `--check`
 fails on a glob that matches no file: `BOK` book-model, `DRW` drawing, `PGE`
-pages-and-playback, `SHF` shelf-and-storage, `SHR` sharing, `LAY` layout.
+pages-and-playback, `SHF` shelf-and-storage, `SHR` sharing.
 
 ## Owned paths
 
@@ -28,7 +29,10 @@ If two areas match a changed file, read both. Overlap is intentional. Gaps are n
 
 ```
 launch-and-composition (APP)
-  drawd/{drawdApp,ContentView}.swift
+  drawd/drawdApp.swift
   drawd/Info.plist
   drawd/Assets.xcassets/**
+layout (LAY)
+  drawd/Policy/EditorLayout.swift
+  drawd/Views/Editor/{EditorView,EditorArrangement,FlipCanvas}.swift
 ```

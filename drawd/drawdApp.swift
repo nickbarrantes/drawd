@@ -11,7 +11,7 @@ import SwiftUI
 struct drawdApp: App {
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            EditorView()
         }
     }
 }
