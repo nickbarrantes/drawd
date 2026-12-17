@@ -1,0 +1,93 @@
+# drawd — session handoff (2026-12-16)
+
+## Status
+
+Brainstorming the MVP. No code written, nothing committed beyond the
+initial template (`f680242 Initial Commit`). The previous session used the
+`superpowers:brainstorming` skill. Resume it, do not restart it.
+
+**Waiting on the user's answer to:** "Who do you picture using this, and
+what are they making with it?" That answer sets frame and layer limits,
+layer-model depth, and export targets for the MVP.
+
+## What the user asked for
+
+- An iOS app for frame-by-frame animation: layers, drawing on layers,
+  onion skins, "etc." Scope the MVP together with the user.
+- Apple Pencil support is a first-class input.
+- Be "very aware" of iPhone Duo support.
+- "Extremely MVVM" architecture, modeled on the thrum repo.
+- Use the thrum requirements system (the ledger and `reqs.sh`).
+
+The user has not yet said why they want it or who it is for.
+
+## Repo state (`/Users/nick/source/drawd`)
+
+- Blank Xcode 27 SwiftUI template: `drawd/drawdApp.swift`,
+  `drawd/ContentView.swift`, empty `drawd/Models/`, `drawd/ViewModels/`,
+  `drawd/Views/`. Test targets `drawdTests`, `drawdUITests`.
+- Project file is `drawd.xcodeproj/project.xcproj` (new Xcode 27 format).
+- Bundle id `com.latentactor.drawd`. Deployment target iOS 27.2.
+  `TARGETED_DEVICE_FAMILY` = `1,2` (iPhone and iPad).
+- `SWIFT_DEFAULT_ACTOR_ISOLATION` = `MainActor`, but `SWIFT_VERSION` = `5.0`.
+  thrum builds in Swift 6 mode. Probably raise it to 6.
+- Only branch is `main`. No `develop`.
+
+## The thrum system to port (`../thrum` on the old machine)
+
+Copy these from thrum if the new host does not have it:
+
+- `reqs.sh` — the ledger router. Hard-codes thrum specifics that must change:
+  `SRC_TREES="thrum thrumEvaluations Tools"`, `BASE=${REQS_BASE:-develop}`,
+  and the `changed_source` grep `^(thrum|thrumEvaluations|Tools)/`.
+- `docs/requirements/CONVENTIONS.md` — rules for statements and decisions
+  (STE writing, permanent IDs like `ABC-12`, write-once decision files in
+  `decisions/<area>/YYYY-MM-DD-slug.md` with `date`/`affects`/`supersedes`
+  frontmatter, `⚠ Not yet true` callouts tied to a backlog story).
+- `docs/requirements/INDEX.md` — area table plus the `## Owned paths`
+  block that `reqs.sh` parses. Every source file needs an owning area.
+- `CLAUDE.md` — the architecture mandate: dumb declarative views, view models
+  orchestrate but do not implement, one-concern injectable services, policy
+  as pure unit-tested functions, documented exceptions (thrum's is StoreKit).
+- `./reqs.sh --check` runs as the first build phase of the test target.
+
+## Findings already shared with the user
+
+1. **The ledger records as-built behavior, not plans.** In a new repo it
+   starts near-empty. The MVP scope goes in a spec
+   (`docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md`); ledger statements
+   land with each feature.
+2. **Strict MVVM conflicts with the stroke hot path.** Routing every Pencil
+   sample through an `@Observable` view model invalidates SwiftUI at 120 Hz
+   and drops frames. Live inking needs a written MVVM exception, like
+   thrum's StoreKit one.
+3. **iPhone Duo** (announced 2026-09-09, press sources, no Apple dev docs
+   found then): 5.4" outer and 7.6" inner displays, both 120 Hz. Pencil
+   announced for both screens "later in 2026", not at launch. Fold/unfold
+   moves the app between compact and regular width; the canvas must keep
+   zoom, scroll position, and current frame across the resize. Safe areas
+   are asymmetric (camera on one side), and Split View gives different
+   insets per edge. Re-check Apple's docs and HIG now; Pencil may have
+   shipped since.
+
+## Open topics not yet raised with the user
+
+- Drawing engine: PencilKit (`PKCanvasView`, cheap, but per-layer onion
+  skinning means stacked canvases or rasterized `PKDrawing`s) versus a
+  custom Metal stroke renderer (full control, much more work). This is the
+  main "approaches" fork.
+- Whether iPad is in MVP scope (template already targets it).
+- Document model and persistence, undo, playback, export formats.
+
+## Next steps (brainstorming skill order)
+
+1. Get the answer to the open question above; keep asking one question at a
+   time, playing back each understood part.
+2. Lay out 2–3 approaches in a message of their own, recommend one, let the
+   user pick.
+3. Write the full design doc in `docs/superpowers/specs/`, run the builder
+   check subagent, bring back the user-only questions once, get approval.
+4. Invoke `superpowers:writing-plans`. No code before the design is approved.
+
+User preferences seen: simple English in docs (thrum `CLAUDE.md`), Apple
+facts cited from Apple sources, commits as lowercase `feat:`/`fix:`/`docs:`.
