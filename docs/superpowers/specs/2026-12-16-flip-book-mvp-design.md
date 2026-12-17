@@ -134,7 +134,8 @@ Custom brushes. Custom canvas sizes. Import of other animation formats. Dark pap
 ## 5. Screens and iPhone Duo
 
 There are two screens: the shelf and the editor. Layers, color, and share are popovers where
-there is room, and sheets where there is not.
+there is room, and sheets where there is not. Color is always a popover, because a sheet covers the
+ink button on a closed Duo.
 
 ### Editor layout
 
@@ -401,12 +402,13 @@ Folding is checked in every step from 2 on. Step 8 is for polish, not for first 
 
 Each has a check early in the step that depends on it.
 
+Proven on 2026-12-16 in the simulator: the canvas survives a fold between the two displays.
+
 | Claim | If it is wrong |
 |---|---|
 | Stacked images and a live canvas stay aligned during a zoom | Zoom a shared parent view instead |
 | `PKDrawing` renders off the main thread without trouble | Render on the main actor in small batches |
 | 720 pages of strokes fit in memory | Load drawings near the current page only |
-| The canvas instance survives a real fold between the two displays | Keep the canvas in a UIKit container owned by the editor, and move that |
 | The USB-C Pencil reports tilt on the Duo | Nothing depends on it |
 
 ## 15. Sources

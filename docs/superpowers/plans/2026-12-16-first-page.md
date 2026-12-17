@@ -48,20 +48,20 @@ DEVELOPER_DIR=/Applications/Xcode.app xcodebuild test \
 `sound-only` uses the same project format. Copy the shape of its settings, scheme, and test
 plans from there. The target ids for drawd are in `project.xcproj`.
 
-- [ ] `SWIFT_VERSION` = `6.0` in the three targets.
-- [ ] `SWIFT_DEFAULT_ACTOR_ISOLATION` = `MainActor` in `drawdTests`. Leave `drawdUITests`
+- [x] `SWIFT_VERSION` = `6.0` in the three targets.
+- [x] `SWIFT_DEFAULT_ACTOR_ISOLATION` = `MainActor` in `drawdTests`. Leave `drawdUITests`
       without it, because its classes override nonisolated XCTest methods.
-- [ ] `ENABLE_USER_SCRIPT_SANDBOXING` = `NO` in `drawdTests` only.
-- [ ] One window: remove `INFOPLIST_KEY_UIApplicationSceneManifest_Generation`. Set
+- [x] `ENABLE_USER_SCRIPT_SANDBOXING` = `NO` in `drawdTests` only.
+- [x] One window: remove `INFOPLIST_KEY_UIApplicationSceneManifest_Generation`. Set
       `INFOPLIST_FILE` = `drawd/Info.plist` and keep `GENERATE_INFOPLIST_FILE` on. The file has
       `UIApplicationSceneManifest` → `UIApplicationSupportsMultipleScenes` = false. The
       `drawd` folder is synchronized with the target, so make sure the plist is not also copied
       as a resource.
-- [ ] `.gitignore`: `.DS_Store`, `xcuserdata/`, `build/`, `.claude/worktrees/`. Then
+- [x] `.gitignore`: `.DS_Store`, `xcuserdata/`, `build/`, `.claude/worktrees/`. Then
       `git rm -r --cached drawd.xcodeproj/xcuserdata`.
-- [ ] A shared scheme `drawd` with the plans `Unit` (default, `drawdTests`) and `Full`
+- [x] A shared scheme `drawd` with the plans `Unit` (default, `drawdTests`) and `Full`
       (`drawdTests` and `drawdUITests`).
-- [ ] Remove the template tests. Keep one UI test that launches the app.
+- [x] Remove the template tests. Keep one UI test that launches the app.
 
 **Check:** the test command passes. In the built app,
 `plutil -p <app>/Info.plist | grep -A2 SceneManifest` shows multiple scenes as false.
@@ -73,20 +73,20 @@ plans from there. The target ids for drawd are in `project.xcproj`.
 **Files:** `reqs.sh`, `docs/requirements/{CONVENTIONS,INDEX,launch-and-composition}.md`,
 `CLAUDE.md`, `BACKLOG.md`, `project.xcproj`.
 
-- [ ] Copy `reqs.sh` from `../sound-only`, which already uses `main` as its base. Change
+- [x] Copy `reqs.sh` from `../sound-only`, which already uses `main` as its base. Change
       `SRC_TREES` to `drawd` and the changed-source pattern to `^drawd/`.
-- [ ] Copy `CONVENTIONS.md` from `../thrum`. Replace its word list with section 2 of the spec,
+- [x] Copy `CONVENTIONS.md` from `../thrum`. Replace its word list with section 2 of the spec,
       and its examples with drawd ones.
-- [ ] `INDEX.md` starts with one area, `launch-and-composition (APP)`, that owns
+- [x] `INDEX.md` starts with one area, `launch-and-composition (APP)`, that owns
       `drawd/drawdApp.swift`, `drawd/Info.plist`, and `drawd/Assets.xcassets/**`. The other
       areas arrive with their first file.
-- [ ] `APP-1`: the app has one window. Add a decision file with the reason: two windows could
+- [x] `APP-1`: the app has one window. Add a decision file with the reason: two windows could
       edit the same book.
-- [ ] `CLAUDE.md`, short, in simple English: what drawd is, the build commands above, how to
+- [x] `CLAUDE.md`, short, in simple English: what drawd is, the build commands above, how to
       use `./reqs.sh`, the architecture rules, the live ink exception, and thrum's rules on
       Apple facts and on asking for device checks. Point to the spec.
-- [ ] `BACKLOG.md`: steps 3 to 8 of the spec as stories, plus fill, iCloud, and sound as later.
-- [ ] Add a script phase, "Lint the requirements ledger", as the first build phase of
+- [x] `BACKLOG.md`: steps 3 to 8 of the spec as stories, plus fill, iCloud, and sound as later.
+- [x] Add a script phase, "Lint the requirements ledger", as the first build phase of
       `drawdTests`. The syntax is in `sound-only`'s `project.xcproj`.
 
 **Check:** `./reqs.sh --check` prints `reqs: ok`. Add an unowned Swift file, see the test build
@@ -117,31 +117,31 @@ nonisolated struct EditorLayout: Equatable, Sendable {
 
 Rules for `make`, each with a test:
 
-- [ ] No fold, taller than wide: controls are a row of `stripThickness` at the bottom.
-- [ ] No fold, wider than tall: controls are a column of `stripThickness` at the trailing edge.
-- [ ] A fold that runs side to side: the page is all the space above it. The controls are the
+- [x] No fold, taller than wide: controls are a row of `stripThickness` at the bottom.
+- [x] No fold, wider than tall: controls are a column of `stripThickness` at the trailing edge.
+- [x] A fold that runs side to side: the page is all the space above it. The controls are the
       strip directly below it.
-- [ ] A fold that runs top to bottom: the page is all the space before it. The controls are the
+- [x] A fold that runs top to bottom: the page is all the space before it. The controls are the
       strip directly after it.
-- [ ] For every case: neither frame touches the fold, both are inside the bounds, and neither
+- [x] For every case: neither frame touches the fold, both are inside the bounds, and neither
       is empty. Include the outer display's safe area, a narrow Split View, and an iPad.
 
 Then the views:
 
-- [ ] `EditorArrangement` is a `Layout` with two subviews. `EditorView` reads
+- [x] `EditorArrangement` is a `Layout` with two subviews. `EditorView` reads
       `reservedRegions(kind: .division)` in a `GeometryReader`, which returns active regions
       only, and passes the fold on. There is no `if` around either subview.
-- [ ] `FlipCanvas` is a `UIViewRepresentable` around a plain `PKCanvasView` for now, with
+- [x] `FlipCanvas` is a `UIViewRepresentable` around a plain `PKCanvasView` for now, with
       `.anyInput`. `makeUIView` writes one line to the log.
-- [ ] The controls are a placeholder row.
+- [x] The controls are a placeholder row.
 
 **Check, with the simulator tool, not by hand:** build, launch, draw two strokes. Then go
 closed → open → half open → open → closed with `set_posture`, and rotate in each pose. Take a
 screenshot each time.
 
-- [ ] `makeUIView` was logged **once**.
-- [ ] Both strokes are there after every step.
-- [ ] Nothing touches the fold, and the controls show in every pose, closed landscape included.
+- [x] `makeUIView` was logged **once**.
+- [x] Both strokes are there after every step.
+- [x] Nothing touches the fold, and the controls show in every pose, closed landscape included.
 
 **If the canvas is made twice:** stop. Move the canvas into a UIKit container that the editor
 owns, as section 14 of the spec says, and run the same check. Tell the owner before going on.
@@ -173,30 +173,30 @@ nonisolated struct CanvasSettling: Equatable, Sendable {
 
 Tests for `CanvasSettling`:
 
-- [ ] A new value is settled. It is not settled while a tool is down, however long that is.
-- [ ] After the tool ends it is not settled. It settles on a change, or at the deadline.
-- [ ] A cancelled stroke with no change settles at the deadline.
-- [ ] A change from stroke 1 that arrives during stroke 2 does not settle stroke 2.
+- [x] A new value is settled. It is not settled while a tool is down, however long that is.
+- [x] After the tool ends it is not settled. It settles on a change, or at the deadline.
+- [x] A cancelled stroke with no change settles at the deadline.
+- [x] A change from stroke 1 that arrives during stroke 2 does not settle stroke 2.
 
 Then the canvas:
 
-- [ ] `InkCanvasView` is a `PKCanvasView` that returns nil for `undoManager`. It is clear, not
+- [x] `InkCanvasView` is a `PKCanvasView` that returns nil for `undoManager`. It is clear, not
       opaque, and fixed to light mode.
-- [ ] `CanvasCoordinator` knows which cel it loaded. It has `load(_ cel:)` and
+- [x] `CanvasCoordinator` knows which cel it loaded. It has `load(_ cel:)` and
       `settle() async`. Nothing can load a cel without settling first.
-- [ ] On a change, it reads the drawing. If the drawing equals the one it loaded, it does
+- [x] On a change, it reads the drawing. If the drawing equals the one it loaded, it does
       nothing. Otherwise it gives the drawing, with the id of the **loaded** cel, to the view
       model.
-- [ ] It also watches `drawingGestureRecognizer` for cancelled and failed, and calls
+- [x] It also watches `drawingGestureRecognizer` for cancelled and failed, and calls
       `toolEnded`.
-- [ ] `EditorViewModel` holds one cel. It gives the cel a new revision for each stroke.
+- [x] `EditorViewModel` holds one cel. It gives the cel a new revision for each stroke.
 
 Coordinator tests, with a fake clock and direct delegate calls:
 
-- [ ] A load asked for while a late stroke is pending. The stroke goes to the first cel, and
+- [x] A load asked for while a late stroke is pending. The stroke goes to the first cel, and
       the second cel is untouched.
-- [ ] A cancelled stroke, then a load. The load happens and no ink changes.
-- [ ] A drawing set by code reports no stroke.
+- [x] A cancelled stroke, then a load. The load happens and no ink changes.
+- [x] A drawing set by code reports no stroke.
 
 **Check:** draw in the simulator in dark mode. The paper is white and black ink is black.
 
@@ -219,13 +219,13 @@ nonisolated struct CanvasViewport: Equatable, Sendable {
 }
 ```
 
-- [ ] Tests: fit for the three shapes in a tall, a wide, and a square view. A page smaller than
+- [x] Tests: fit for the three shapes in a tall, a wide, and a square view. A page smaller than
       the view is centered. The same `zoom` and `center` come back after a size change and after
       changing back. A zero-size view does not divide by zero.
-- [ ] The page has edges: ink outside it is not visible.
-- [ ] Two fingers pan and zoom (the pan gesture needs two touches). A double tap with two
+- [x] The page has edges: ink outside it is not visible.
+- [x] Two fingers pan and zoom (the pan gesture needs two touches). A double tap with two
       fingers returns to fit.
-- [ ] When the bounds change, the coordinator places the canvas again from the viewport.
+- [x] When the bounds change, the coordinator places the canvas again from the viewport.
 
 **Check:** zoom into a corner, then fold and unfold with the simulator tool. The same spot is
 in the middle.
@@ -246,14 +246,14 @@ nonisolated enum InputPolicy {
 }
 ```
 
-- [ ] Tests for all 12 combinations. The user's choice wins. Otherwise fingers draw only when
+- [x] Tests for all 12 combinations. The user's choice wins. Otherwise fingers draw only when
       no Pencil was seen and the system setting is off.
-- [ ] `PreferenceStore` is a protocol over `UserDefaults`, with a memory version for tests.
-- [ ] The canvas watches for a touch of type `.pencil` without taking it from the canvas. The
+- [x] `PreferenceStore` is a protocol over `UserDefaults`, with a memory version for tests.
+- [x] The canvas watches for a touch of type `.pencil` without taking it from the canvas. The
       first one is remembered. The stroke that reveals the Pencil is kept.
-- [ ] The system setting is `UIPencilInteraction.prefersPencilOnlyDrawing`. Read it again when
+- [x] The system setting is `UIPencilInteraction.prefersPencilOnlyDrawing`. Read it again when
       the app becomes active.
-- [ ] The book menu has "Draw with finger".
+- [x] The book menu has "Draw with finger".
 
 A one-finger swipe flips pages from step 3 on. Until then it does nothing in Pencil mode.
 
@@ -268,17 +268,17 @@ app remembers both.
 `drawd/ViewModels/ToolsViewModel.swift`, `drawd/Views/Editor/{EditorToolbar,InkPopover}.swift`,
 tests.
 
-- [ ] Tools: pen, pencil, marker, eraser (`PKEraserTool`, bitmap, with a width), and lasso.
-- [ ] `ToolsViewModel` holds the tool, one of three widths, and the color. It remembers them,
+- [x] Tools: pen, pencil, marker, eraser (`PKEraserTool`, bitmap, with a width), and lasso.
+- [x] `ToolsViewModel` holds the tool, one of three widths, and the color. It remembers them,
       and knows the previous tool.
-- [ ] Standard SwiftUI toolbars, with no custom bar. Back, undo, redo, onion skin, layers, and
+- [x] Standard SwiftUI toolbars, with no custom bar. Back, undo, redo, onion skin, layers, and
       share are not built yet, so they are not shown.
-- [ ] Pen, eraser, and ink have a high `ToolbarItemVisibilityPriority`.
-- [ ] The ink popover has three widths, eight colors, and a `ColorPicker`.
-- [ ] `StrokeRecoloring.recolor(_ drawing:, strokes: Set<UUID>, to:)` keeps the order, path,
+- [x] Pen, eraser, and ink have a high `ToolbarItemVisibilityPriority`.
+- [x] The ink popover has three widths, eight colors, and a `ColorPicker`.
+- [x] `StrokeRecoloring.recolor(_ drawing:, strokes: Set<UUID>, to:)` keeps the order, path,
       mask, transform, seed, render group, and render state of each stroke. Tests cover a
       partly erased stroke and an id that is not there.
-- [ ] A tap on a color while strokes are selected recolors them and keeps them selected.
+- [x] A tap on a color while strokes are selected recolors them and keeps them selected.
 
 **Check:** screenshots on the Duo closed (both orientations), open (both), and half open, and
 on a regular iPhone. Pen, eraser, and ink are visible in all of them. The rest are in the
@@ -293,10 +293,10 @@ strokes.
 
 **Files:** `drawd/Policy/PencilAction.swift`, `EditorView`, tests.
 
-- [ ] A pure function maps `PencilPreferredAction` and the current tool to the next tool.
+- [x] A pure function maps `PencilPreferredAction` and the current tool to the next tool.
       `.switchEraser` goes to the eraser and back. `.switchPrevious` goes to the last tool.
       Every other action does nothing.
-- [ ] `onPencilDoubleTap` and `onPencilSqueeze` call the view model with the user's preferred
+- [x] `onPencilDoubleTap` and `onPencilSqueeze` call the view model with the user's preferred
       action. Squeeze acts once, when it ends.
 
 **Check:** unit tests only. The USB-C Pencil has neither gesture, so this needs an iPad and a
@@ -306,10 +306,10 @@ Pencil that has them. Say so if it is not tested on hardware.
 
 ## Task 9: Finish
 
-- [ ] One full `Full` run. Report failures as they are.
-- [ ] `./reqs.sh --check` and `./reqs.sh --check-diff` are clean.
-- [ ] Review the whole branch diff against "What to look at hardest".
-- [ ] `docs/device-checklist.md`, and update `HANDOFF.md` and `BACKLOG.md`.
+- [x] One full `Full` run. Report failures as they are.
+- [x] `./reqs.sh --check` and `./reqs.sh --check-diff` are clean.
+- [x] Review the whole branch diff against "What to look at hardest".
+- [x] `docs/device-checklist.md`, and update `HANDOFF.md` and `BACKLOG.md`.
 - [ ] Ask the owner for these checks on the real iPhone Duo, each under a minute:
   1. Draw a fast zigzag with the Pencil. Does the line keep up?
   2. Rest your palm on the screen while you draw. Is there stray ink?

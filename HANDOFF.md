@@ -9,17 +9,26 @@ merged to `main`. The user approved the design and the plan, and allows commits 
 - Plan for story 1: `docs/superpowers/plans/2026-12-16-first-page.md`
 - Rules for this repo: `CLAUDE.md`. What is left: `BACKLOG.md`.
 
-**Done, with unit tests:** the code of plan Tasks 1 to 8.
+**Story 1, the first page, is built.** Seen on the iPhone Duo simulator (iOS 27.3), closed, open,
+and half open:
 
-**Not done: nobody has looked at the app on a screen yet.** The app asks the user before it
-gives the simulator tool a device, and that request had no answer. These checks are open:
+- Strokes, zoom, and place survive a fold and a rotation. The log line `canvas made` appears once.
+- Nothing touches the fold, and every tool shows in every pose.
+- Pen, eraser, lasso, recolor, the ink popover, and dark mode work.
+- The `Full` test plan passes on the Duo. Its UI test also passes on an 11-inch iPad.
 
-1. The fold check of Task 3: fold and unfold with strokes on the page. The log line
-   `canvas made` must appear once. If it appears twice, read section 14 of the spec.
-2. The toolbar in every pose (Task 7), dark mode (Task 4), and the zoom through a fold (Task 5).
-3. The lasso keeps its selection after a recolor (DRW-11).
-4. One run of the `Full` test plan.
-5. `docs/device-checklist.md`, on a real iPhone Duo.
+**Not checked:** a real device, the Pencil, and a regular iPhone. The Pencil code has unit tests
+only. Ask the user for the five checks in `docs/device-checklist.md`.
+
+**Learned on screen, not from unit tests:**
+
+- A lasso selection opens the system keyboard. `InkCanvasView.inputView` stops that.
+- PencilKit keeps the old color of a stroke whose ID it knows. See the decision in
+  `docs/requirements/decisions/drawing/`.
+- A fold drops the lasso outline. It does not change the strokes.
+- iOS writes a setting to disk some seconds late. A new install right after a change can lose it.
+
+**Next:** a plan for story 2: pages, the strip, flipping, holds, and undo.
 
 **Answers from the user so far:**
 
