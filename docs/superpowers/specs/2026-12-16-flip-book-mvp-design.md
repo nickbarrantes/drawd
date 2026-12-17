@@ -148,11 +148,15 @@ there is room, and sheets where there is not.
   Back, undo, pen, eraser, and ink stay visible longest (`ToolbarItemVisibilityPriority`).
 - The page strip, with Play and Next, is the "controls" view below or beside the page. It is
   always one row (or one column beside the page), in every pose.
-- The page and the controls are the two halves of a SwiftUI `ArrangementView` in the split
-  style. When the Duo is half open, the system puts one on each side of the fold.
-- A split divides near the middle unless told otherwise. `splitArrangementLayoutSize` keeps
-  the controls small when the device is flat. thrum found that the `LayoutRatio` modifier had
-  no effect (thrum, `docs/ios27-api-notes.md`, 2026-09-22).
+- The page and the controls are placed by `EditorArrangement`, a small SwiftUI `Layout` with
+  exactly two views. A pure function, `EditorLayout`, computes both frames from the size and
+  the fold. When the Duo is half open, the page is above (or leading) and the controls are
+  below (or trailing). Neither touches the fold.
+- We do not use Apple's `ArrangementView`. Its split style shows only the primary view when a
+  closed Duo is in landscape, so the strip would disappear. A custom layout also keeps the
+  same two views alive. sound-only does this, and saw its views survive every layout change
+  in the simulator (sound-only, `docs/iphone-duo.md` and the decision
+  `device-poses/2026-11-20-pose-transitions`).
 
 ### What folding must not change
 
@@ -169,8 +173,8 @@ there is room, and sheets where there is not.
 
 - Use size classes and safe area insets. Never check for a device model or a fixed width.
 - Treat each safe area edge on its own. On the Duo they are often not equal.
-- Nothing the user taps sits on the fold. `ArrangementView` handles the two main views.
-  Anything custom checks `ReservedRegion` with kind `.division`.
+- Nothing the user taps sits on the fold. `EditorLayout` reads `ReservedRegion` with kind
+  `.division`, and so does any other custom view that can reach the fold.
 
 ### Device matrix
 
@@ -214,6 +218,8 @@ saving. This becomes a decision file in the ledger with the first drawing featur
 | Policy | `OnionSkin` | Which pages and layers show, and their tint. |
 | Policy | `InputPolicy` | Whether fingers draw or flip. |
 | Policy | `CanvasViewport` | Zoom and center after a size change. |
+| Policy | `EditorLayout` | The frames of the page and the controls, clear of the fold. |
+| Policy | `CanvasSettling` | When a late stroke has arrived, or will not (section 7). |
 | Policy | `GIFTiming` | Delays for each page (section 9). |
 | Policy | `StrokeRecoloring` | A drawing with the selected strokes in a new color. |
 | Policy | `UndoHistory` | A capped stack of book values, each with its page and layer. |
@@ -385,8 +391,9 @@ Folding is checked in every step from 2 on. Step 8 is for polish, not for first 
   is right, and that dark mode changes nothing.
 - Canvas coordinator tests: a flip asked for before a late stroke arrives, a stroke that is
   cancelled and never reports, and a drawing set by code. No page may gain, lose, or swap ink.
-- UI tests: draw, flip, play, close, open again. One test on the Duo simulator folds in the
-  middle of an edit.
+- UI tests: draw, flip, play, close, open again.
+- A UI test cannot fold the Duo. Xcode has no command for it. The agent folds the simulator
+  with its simulator tool and checks the result. A fold during a stroke needs a real Duo.
 - Line feel, palm rejection, and Pencil lag need a real device. Each such check is under a
   minute, with at most five for one change.
 
@@ -399,7 +406,7 @@ Each has a check early in the step that depends on it.
 | Stacked images and a live canvas stay aligned during a zoom | Zoom a shared parent view instead |
 | `PKDrawing` renders off the main thread without trouble | Render on the main actor in small batches |
 | 720 pages of strokes fit in memory | Load drawings near the current page only |
-| `ArrangementView` keeps the canvas instance alive when the device folds | A custom `Layout` that reads `ReservedRegion` |
+| The canvas instance survives a real fold between the two displays | Keep the canvas in a UIKit container owned by the editor, and move that |
 | The USB-C Pencil reports tilt on the Duo | Nothing depends on it |
 
 ## 15. Sources

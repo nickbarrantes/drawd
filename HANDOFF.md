@@ -4,7 +4,8 @@
 
 The user approved the MVP design on 2026-12-16:
 `docs/superpowers/specs/2026-12-16-flip-book-mvp-design.md`. No app code written yet.
-Next: the build plan, in `docs/superpowers/plans/`.
+The plan for its first two steps is
+`docs/superpowers/plans/2026-12-16-first-page.md`. Next: run it, from Task 1.
 
 **Answers from the user so far:**
 
