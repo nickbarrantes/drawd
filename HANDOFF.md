@@ -1,4 +1,4 @@
-# drawd — session handoff (2026-12-16)
+# drawd — session handoff (2026-12-17)
 
 ## Status
 
@@ -6,7 +6,7 @@ Building the MVP on `feature/first-page`, which starts from `docs/session-handof
 merged to `main`. The user approved the design and the plan, and allows commits and pushes.
 
 - Design: `docs/superpowers/specs/2026-12-16-flip-book-mvp-design.md`
-- Plan for story 1: `docs/superpowers/plans/2026-12-16-first-page.md`
+- Plans: `docs/superpowers/plans/`
 - Rules for this repo: `CLAUDE.md`. What is left: `BACKLOG.md`.
 
 **Story 1, the first page, is built.** Seen on the iPhone Duo simulator (iOS 27.3), closed, open,
@@ -17,8 +17,11 @@ and half open:
 - Pen, eraser, lasso, recolor, the ink popover, and dark mode work.
 - The `Full` test plan passes on the Duo. Its UI test also passes on an 11-inch iPad.
 
-**Not checked:** a real device, the Pencil, and a regular iPhone. The Pencil code has unit tests
-only. Ask the user for the five checks in `docs/device-checklist.md`.
+- The five checks in `docs/device-checklist.md` pass on the owner's real iPhone Duo with a
+  Pencil (2026-12-17).
+
+**Not checked:** a regular iPhone, and the Pencil double tap and squeeze. Those two need an iPad
+with a Pencil that has them.
 
 **Learned on screen, not from unit tests:**
 
@@ -28,7 +31,8 @@ only. Ask the user for the five checks in `docs/device-checklist.md`.
 - A fold drops the lasso outline. It does not change the strokes.
 - iOS writes a setting to disk some seconds late. A new install right after a change can lose it.
 
-**Next:** a plan for story 2: pages, the strip, flipping, holds, and undo.
+**Next:** story 2, `docs/superpowers/plans/2026-12-17-the-book.md`. The plan waits for the user's
+approval. Do not write its code before that.
 
 **Answers from the user so far:**
 

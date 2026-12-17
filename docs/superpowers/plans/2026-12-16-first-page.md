@@ -310,10 +310,10 @@ Pencil that has them. Say so if it is not tested on hardware.
 - [x] `./reqs.sh --check` and `./reqs.sh --check-diff` are clean.
 - [x] Review the whole branch diff against "What to look at hardest".
 - [x] `docs/device-checklist.md`, and update `HANDOFF.md` and `BACKLOG.md`.
-- [ ] Ask the owner for these checks on the real iPhone Duo, each under a minute:
+- [x] Ask the owner for these checks on the real iPhone Duo. All five passed on 2026-12-17:
   1. Draw a fast zigzag with the Pencil. Does the line keep up?
   2. Rest your palm on the screen while you draw. Is there stray ink?
   3. Fold the phone in the middle of a stroke. Is everything else still there?
   4. With the phone half open, can you reach the tools?
   5. Draw with a finger before you use the Pencil. Does it work?
-- [ ] Plan step 3: the book, the page strip, flipping, and undo.
+- [x] Plan step 3: `docs/superpowers/plans/2026-12-17-the-book.md`.
