@@ -24,6 +24,7 @@ final class EditorViewModel {
     }
 
     func selectionChanged(_ strokes: Set<UUID>) {
+        guard strokes != selectedStrokes else { return }
         selectedStrokes = strokes
     }
 
@@ -31,6 +32,8 @@ final class EditorViewModel {
     func pick(_ color: InkColor) {
         tools.select(color)
         guard !selectedStrokes.isEmpty else { return }
-        cel = cel.with(StrokeRecoloring.recolor(cel.drawing, strokes: selectedStrokes, to: color.uiColor))
+        let result = StrokeRecoloring.recolor(cel.drawing, strokes: selectedStrokes, to: color.uiColor)
+        cel = cel.with(result.drawing)
+        selectedStrokes = result.strokes
     }
 }

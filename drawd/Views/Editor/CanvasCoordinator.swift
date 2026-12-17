@@ -18,9 +18,10 @@ final class CanvasCoordinator: NSObject, PKCanvasViewDelegate {
     private let clock: Clock
     private var settling = CanvasSettling()
     private var loaded: (address: CelAddress, revision: UUID, drawing: PKDrawing)?
-    private var next: (address: CelAddress, cel: Cel)?
+    private var next: (address: CelAddress, cel: Cel, selection: Set<UUID>)?
     private var loading: Task<Void, Never>?
     private var fingersDraw = true
+    private var tools: ToolSettings?
     private let pencilSensor = PencilSensor()
 
     init(view: PageCanvasView, clock: Clock = Clock()) {
@@ -35,8 +36,12 @@ final class CanvasCoordinator: NSObject, PKCanvasViewDelegate {
 
     // MARK: Tools and input
 
-    func use(_ tool: any PKTool) {
-        view.ink.tool = tool
+    /// A new lasso tool drops the selection, so a change of ink does not replace the lasso.
+    func use(_ settings: ToolSettings) {
+        guard settings != tools else { return }
+        let keepsLasso = settings.tool == .lasso && tools?.tool == .lasso
+        tools = settings
+        if !keepsLasso { view.ink.tool = settings.pencilKitTool }
     }
 
     /// A change waits for the end of a stroke, so the stroke that shows the app its first
@@ -55,12 +60,12 @@ final class CanvasCoordinator: NSObject, PKCanvasViewDelegate {
     // MARK: Loading
 
     /// Shows a drawing. If a stroke is not finished, the stroke goes to its own drawing first.
-    func load(_ cel: Cel, at address: CelAddress) {
+    func load(_ cel: Cel, at address: CelAddress, selecting selection: Set<UUID> = []) {
         if let loaded, loaded.address == address, loaded.revision == cel.revision {
             next = nil
             return
         }
-        next = (address, cel)
+        next = (address, cel, selection)
         if settling.isSettled(at: clock.now()) {
             loadNext()
         } else if loading == nil {
@@ -76,13 +81,10 @@ final class CanvasCoordinator: NSObject, PKCanvasViewDelegate {
         collectInk()
         guard let next else { return }
         self.next = nil
-        let isSameDrawing = loaded?.address == next.address
-        let selection = isSameDrawing ? view.ink.selection : []
         loaded = (next.address, next.cel.revision, next.cel.drawing)
         view.ink.drawing = next.cel.drawing
-        if !selection.isEmpty {
-            view.ink.selection = selection.intersection(next.cel.drawing.strokes.map(\.id))
-        }
+        let selection = next.selection.intersection(next.cel.drawing.strokes.map(\.id))
+        if !selection.isEmpty { view.ink.selection = selection }
     }
 
     /// Waits until the canvas has reported its last stroke, and gives that stroke back.
@@ -101,6 +103,8 @@ final class CanvasCoordinator: NSObject, PKCanvasViewDelegate {
         let drawing = view.ink.drawing
         let revision = onDrawing(loaded.address, drawing) ?? loaded.revision
         self.loaded = (loaded.address, revision, drawing)
+        // A version that waits was made before this stroke, so it would remove the stroke.
+        if next?.address == loaded.address { next = nil }
     }
 
     // MARK: PKCanvasViewDelegate

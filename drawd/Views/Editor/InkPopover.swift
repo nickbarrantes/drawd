@@ -39,8 +39,8 @@ struct InkPopover: View {
         }
         .padding(20)
         .frame(minWidth: 260)
-        .presentationDetents([.medium])
-        .presentationBackgroundInteraction(.enabled)
+        // A sheet would cover the ink button on a small screen.
+        .presentationCompactAdaptation(.popover)
     }
 
     /// In the order of `InkColor.palette`.

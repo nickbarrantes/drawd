@@ -115,6 +115,39 @@ struct CanvasCoordinatorTests {
         #expect(harness.reports.isEmpty)
     }
 
+    @Test func aLateStrokeIsNotRemovedByAnOlderVersionOfItsDrawing() async {
+        let harness = Harness()
+        harness.coordinator.load(Cel(), at: first)
+        harness.coordinator.canvasViewDidBeginUsingTool(harness.ink)
+        harness.coordinator.canvasViewDidEndUsingTool(harness.ink)
+        harness.coordinator.load(Cel(), at: first)
+        // The stroke is on the canvas, but PencilKit does not report it.
+        harness.ink.drawing = PKDrawing(strokes: [.line()])
+        await harness.coordinator.settle()
+        for _ in 0..<100 { await Task.yield() }
+
+        #expect(harness.reports.map(\.strokes) == [1])
+        #expect(harness.ink.drawing.strokes.count == 1)
+    }
+
+    @Test func aChangeOfInkKeepsTheLassoSelection() {
+        let harness = Harness()
+        let selected: Set = [twoStrokes.drawing.strokes[0].id]
+        var settings = ToolSettings()
+        settings.tool = .lasso
+        harness.coordinator.load(twoStrokes, at: first, selecting: selected)
+        harness.coordinator.use(settings)
+        harness.ink.selection = selected
+        settings.color = InkColor.palette[2]
+        harness.coordinator.use(settings)
+        #expect(harness.ink.selection == selected)
+    }
+
+    @Test func aSelectionDoesNotShowAKeyboard() throws {
+        let input = try #require(Harness().ink.inputView)
+        #expect(input.bounds.isEmpty)
+    }
+
     @Test func pencilKitHasNoUndoOfItsOwn() {
         #expect(Harness().ink.undoManager == nil)
     }

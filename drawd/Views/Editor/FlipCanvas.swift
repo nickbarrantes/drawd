@@ -24,8 +24,8 @@ struct FlipCanvas: UIViewRepresentable {
     }
 
     func updateUIView(_ view: PageCanvasView, context: Context) {
-        context.coordinator.load(model.cel, at: model.address)
-        context.coordinator.use(model.tools.settings.pencilKitTool)
+        context.coordinator.load(model.cel, at: model.address, selecting: model.selectedStrokes)
+        context.coordinator.use(model.tools.settings)
         context.coordinator.setFingersDraw(model.tools.fingersDraw)
     }
 }

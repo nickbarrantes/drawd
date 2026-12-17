@@ -18,5 +18,4 @@ device turns.
 
 ## Open questions
 
-- A unit test shows LAY-3 for a change of size and for a rotation. The move between the two
-  displays of an iPhone Duo is not checked yet. Check it before story 1 ships.
+None.

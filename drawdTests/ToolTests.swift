@@ -94,8 +94,11 @@ struct StrokeRecoloringTests {
         let drawing = PKDrawing(strokes: [.line(), cut, .line()])
         let ids = drawing.strokes.map(\.id)
 
-        let result = StrokeRecoloring.recolor(drawing, strokes: [ids[1]], to: .red)
-        #expect(result.strokes.map(\.id) == ids)
+        let (result, recolored) = StrokeRecoloring.recolor(drawing, strokes: [ids[1]], to: .red)
+        #expect(result.strokes[0].id == ids[0])
+        #expect(result.strokes[2].id == ids[2])
+        #expect(result.strokes[1].id != ids[1], "the canvas would keep the old color")
+        #expect(recolored == [result.strokes[1].id])
         #expect(result.strokes[0].ink.color == drawing.strokes[0].ink.color)
         #expect(result.strokes[2].ink.color == drawing.strokes[2].ink.color)
 
@@ -111,7 +114,7 @@ struct StrokeRecoloringTests {
 
     @Test func anUnknownStrokeChangesNothing() {
         let drawing = PKDrawing(strokes: [.line()])
-        #expect(StrokeRecoloring.recolor(drawing, strokes: [UUID()], to: .red) == drawing)
+        #expect(StrokeRecoloring.recolor(drawing, strokes: [UUID()], to: .red).drawing == drawing)
     }
 
     @Test func pickingAColorRecolorsTheSelection() {
@@ -126,5 +129,6 @@ struct StrokeRecoloringTests {
         #expect(model.cel.revision != before.revision)
         #expect(model.cel.drawing.strokes[0].ink.color != before.drawing.strokes[0].ink.color)
         #expect(model.cel.drawing.strokes[1].ink.color == before.drawing.strokes[1].ink.color)
+        #expect(model.selectedStrokes == [model.cel.drawing.strokes[0].id])
     }
 }

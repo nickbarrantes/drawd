@@ -17,6 +17,8 @@ The page as a canvas: strokes, tools, ink, and what a finger and a Pencil do on 
 - **DRW-11** If strokes are selected, a color tap changes their color and keeps them selected.
 - **DRW-12** A Pencil double tap or squeeze follows the system setting for the eraser and for the
   last tool. It ignores every other setting.
+- **DRW-13** A selection does not show a keyboard and does not move the page.
+- **DRW-14** A new version of a drawing does not remove a stroke that was made after it.
 
 ## Non-goals
 

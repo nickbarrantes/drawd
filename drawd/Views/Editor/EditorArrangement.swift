@@ -18,6 +18,8 @@ struct EditorArrangement<Page: View, Controls: View>: View {
                 controls
             }
         }
+        // The page must not move when the system makes room for a keyboard.
+        .ignoresSafeArea(.keyboard)
     }
 }
 

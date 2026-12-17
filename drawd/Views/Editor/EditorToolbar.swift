@@ -22,9 +22,18 @@ struct EditorToolbar: ToolbarContent {
             .visibilityPriority(.high)
         ToolbarItem(placement: .bottomBar) { button(.lasso) }
         ToolbarItem(placement: .bottomBar) {
-            Button("Ink", systemImage: "circle.fill") { isInkShown.toggle() }
-                .tint(Color(tools.settings.color.uiColor))
-                .popover(isPresented: $isInkShown) { InkPopover(model: model) }
+            Button { isInkShown.toggle() } label: {
+                Label {
+                    Text("Ink")
+                } icon: {
+                    // The ring keeps dark ink visible on a dark toolbar, and light ink on a light one.
+                    Image(systemName: "circle.circle.fill")
+                        .symbolRenderingMode(.palette)
+                        .foregroundStyle(Color.gray, Color(tools.settings.color.uiColor))
+                }
+            }
+            .accessibilityIdentifier("ink")
+            .popover(isPresented: $isInkShown) { InkPopover(model: model) }
         }
         .visibilityPriority(.high)
     }
