@@ -15,14 +15,17 @@ struct FlipCanvas: UIViewRepresentable {
     func makeUIView(context: Context) -> PageCanvasView {
         Self.log.notice("canvas made")
         let view = context.coordinator.view
-        view.ink.drawingPolicy = .anyInput
         context.coordinator.onDrawing = { [model] address, drawing in
             model.inkChanged(drawing, at: address)
         }
+        context.coordinator.onSelection = { [model] in model.selectionChanged($0) }
+        context.coordinator.onPencil = { [model] in model.tools.sawPencil() }
         return view
     }
 
     func updateUIView(_ view: PageCanvasView, context: Context) {
         context.coordinator.load(model.cel, at: model.address)
+        context.coordinator.use(model.tools.settings.pencilKitTool)
+        context.coordinator.setFingersDraw(model.tools.fingersDraw)
     }
 }

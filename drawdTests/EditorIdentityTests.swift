@@ -10,7 +10,7 @@ struct EditorIdentityTests {
     @Test func aChangeOfSizeKeepsTheSameCanvasAndItsStrokes() throws {
         let scene = try #require(UIApplication.shared.connectedScenes.first as? UIWindowScene)
         let window = UIWindow(windowScene: scene)
-        window.rootViewController = UIHostingController(rootView: EditorView())
+        window.rootViewController = UIHostingController(rootView: EditorView(services: AppServices(preferences: MemoryPreferenceStore())))
         window.isHidden = false
         defer { window.isHidden = true }
 

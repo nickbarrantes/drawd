@@ -11,6 +11,8 @@ final class CanvasCoordinator: NSObject, PKCanvasViewDelegate {
 
     /// Takes a changed drawing and the address it belongs to. Returns its new revision.
     var onDrawing: (CelAddress, PKDrawing) -> UUID? = { _, _ in nil }
+    var onSelection: (Set<UUID>) -> Void = { _ in }
+    var onPencil: () -> Void = {}
 
     let view: PageCanvasView
     private let clock: Clock
@@ -18,6 +20,8 @@ final class CanvasCoordinator: NSObject, PKCanvasViewDelegate {
     private var loaded: (address: CelAddress, revision: UUID, drawing: PKDrawing)?
     private var next: (address: CelAddress, cel: Cel)?
     private var loading: Task<Void, Never>?
+    private var fingersDraw = true
+    private let pencilSensor = PencilSensor()
 
     init(view: PageCanvasView, clock: Clock = Clock()) {
         self.view = view
@@ -25,6 +29,27 @@ final class CanvasCoordinator: NSObject, PKCanvasViewDelegate {
         super.init()
         view.ink.delegate = self
         view.ink.drawingGestureRecognizer.addTarget(self, action: #selector(drawingGestureChanged))
+        pencilSensor.onPencil = { [unowned self] in onPencil() }
+        view.addGestureRecognizer(pencilSensor)
+    }
+
+    // MARK: Tools and input
+
+    func use(_ tool: any PKTool) {
+        view.ink.tool = tool
+    }
+
+    /// A change waits for the end of a stroke, so the stroke that shows the app its first
+    /// Pencil is not cancelled.
+    func setFingersDraw(_ fingersDraw: Bool) {
+        self.fingersDraw = fingersDraw
+        applyInput()
+    }
+
+    private func applyInput() {
+        let policy: PKCanvasViewDrawingPolicy = fingersDraw ? .anyInput : .pencilOnly
+        guard view.ink.drawingPolicy != policy, settling.isSettled(at: clock.now()) else { return }
+        view.ink.drawingPolicy = policy
     }
 
     // MARK: Loading
@@ -51,8 +76,13 @@ final class CanvasCoordinator: NSObject, PKCanvasViewDelegate {
         collectInk()
         guard let next else { return }
         self.next = nil
+        let isSameDrawing = loaded?.address == next.address
+        let selection = isSameDrawing ? view.ink.selection : []
         loaded = (next.address, next.cel.revision, next.cel.drawing)
         view.ink.drawing = next.cel.drawing
+        if !selection.isEmpty {
+            view.ink.selection = selection.intersection(next.cel.drawing.strokes.map(\.id))
+        }
     }
 
     /// Waits until the canvas has reported its last stroke, and gives that stroke back.
@@ -86,6 +116,11 @@ final class CanvasCoordinator: NSObject, PKCanvasViewDelegate {
     func canvasViewDrawingDidChange(_ canvasView: PKCanvasView) {
         settling.drawingChanged()
         collectInk()
+        applyInput()
+    }
+
+    func canvasViewSelectionDidChange(_ canvasView: PKCanvasView) {
+        onSelection(canvasView.selection)
     }
 
     func scrollViewDidScroll(_ scrollView: UIScrollView) {

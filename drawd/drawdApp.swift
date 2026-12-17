@@ -1,17 +1,12 @@
-//
-//  drawdApp.swift
-//  drawd
-//
-//  Created by Nickolas Barrantes on 11/17/26.
-//
-
 import SwiftUI
 
 @main
 struct drawdApp: App {
+    private let services = AppServices()
+
     var body: some Scene {
         WindowGroup {
-            EditorView()
+            EditorView(services: services)
         }
     }
 }

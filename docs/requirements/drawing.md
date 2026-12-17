@@ -9,6 +9,14 @@ The page as a canvas: strokes, tools, ink, and what a finger and a Pencil do on 
 - **DRW-3** Ink does not show past the edge of the page.
 - **DRW-4** Two fingers move and zoom the page.
 - **DRW-5** A double tap with two fingers fits the whole page in the view.
+- **DRW-6** Fingers draw until the app sees a Pencil. After that, only the Pencil draws.
+- **DRW-7** If the system setting "Only Draw with Apple Pencil" is on, fingers do not draw.
+- **DRW-8** The "Draw with Finger" switch overrides DRW-6 and DRW-7.
+- **DRW-9** The app keeps the stroke that shows it the first Pencil.
+- **DRW-10** The eraser removes the ink it touches, not whole strokes.
+- **DRW-11** If strokes are selected, a color tap changes their color and keeps them selected.
+- **DRW-12** A Pencil double tap or squeeze follows the system setting for the eraser and for the
+  last tool. It ignores every other setting.
 
 ## Non-goals
 

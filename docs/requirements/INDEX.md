@@ -31,14 +31,16 @@ If two areas match a changed file, read both. Overlap is intentional. Gaps are n
 ```
 launch-and-composition (APP)
   drawd/drawdApp.swift
+  drawd/Services/{AppServices,PreferenceStore}.swift
   drawd/Info.plist
   drawd/Assets.xcassets/**
 drawing (DRW)
-  drawd/Models/{Cel,PageShape}.swift
-  drawd/Policy/CanvasSettling.swift
-  drawd/ViewModels/EditorViewModel.swift
-  drawd/Views/Editor/{FlipCanvas,CanvasCoordinator,InkCanvasView,PageCanvasView}.swift
+  drawd/Models/{Cel,PageShape,DrawingTool}.swift
+  drawd/Policy/{CanvasSettling,InputPolicy,PencilToolSwitch,StrokeRecoloring}.swift
+  drawd/ViewModels/{EditorViewModel,ToolsViewModel}.swift
+  drawd/Views/Editor/{FlipCanvas,CanvasCoordinator,InkCanvasView,PageCanvasView,PencilSensor}.swift
+  drawd/Views/Editor/{EditorView,EditorToolbar,InkPopover,PencilKitTools}.swift
 layout (LAY)
   drawd/Policy/{EditorLayout,CanvasViewport}.swift
-  drawd/Views/Editor/{EditorView,EditorArrangement,FlipCanvas,PageCanvasView}.swift
+  drawd/Views/Editor/{EditorView,EditorArrangement,EditorToolbar,FlipCanvas,PageCanvasView}.swift
 ```

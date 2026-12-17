@@ -10,6 +10,7 @@ device turns.
 - **LAY-3** A fold or a rotation does not rebuild the page or remove a stroke from it.
 - **LAY-4** A fold or a rotation keeps the zoom relative to a page that fits, and keeps the same
   page point in the middle.
+- **LAY-5** If the tools do not all fit, the pen, the eraser, and the ink stay visible longest.
 
 ## Non-goals
 
