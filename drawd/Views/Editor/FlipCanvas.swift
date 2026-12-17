@@ -2,18 +2,27 @@ import OSLog
 import PencilKit
 import SwiftUI
 
-/// The page a person draws on.
+/// The page a person draws on. See "The one exception is live ink" in CLAUDE.md.
 struct FlipCanvas: UIViewRepresentable {
     private static let log = Logger(subsystem: "com.latentactor.drawd", category: "canvas")
 
-    func makeUIView(context: Context) -> PKCanvasView {
-        Self.log.notice("canvas made")
-        let canvas = PKCanvasView()
-        canvas.drawingPolicy = .anyInput
-        canvas.overrideUserInterfaceStyle = .light
-        canvas.backgroundColor = .white
-        return canvas
+    var model: EditorViewModel
+
+    func makeCoordinator() -> CanvasCoordinator {
+        CanvasCoordinator(view: PageCanvasView(pageSize: model.shape.size))
     }
 
-    func updateUIView(_ canvas: PKCanvasView, context: Context) {}
+    func makeUIView(context: Context) -> PageCanvasView {
+        Self.log.notice("canvas made")
+        let view = context.coordinator.view
+        view.ink.drawingPolicy = .anyInput
+        context.coordinator.onDrawing = { [model] address, drawing in
+            model.inkChanged(drawing, at: address)
+        }
+        return view
+    }
+
+    func updateUIView(_ view: PageCanvasView, context: Context) {
+        context.coordinator.load(model.cel, at: model.address)
+    }
 }

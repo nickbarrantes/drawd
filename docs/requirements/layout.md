@@ -8,6 +8,8 @@ device turns.
 - **LAY-1** The page and the controls both show in every pose.
 - **LAY-2** Neither the page nor the controls touch the fold of a half-open iPhone Duo.
 - **LAY-3** A fold or a rotation does not rebuild the page or remove a stroke from it.
+- **LAY-4** A fold or a rotation keeps the zoom relative to a page that fits, and keeps the same
+  page point in the middle.
 
 ## Non-goals
 

@@ -14,10 +14,11 @@ For the rules you must follow when you edit a ledger file, read
 | Area | ID | Scope |
 |---|---|---|
 | [launch-and-composition](launch-and-composition.md) | `APP` | App start, the Info.plist, how the app hands out its services, and preferences. |
+| [drawing](drawing.md) | `DRW` | The page as a canvas, strokes, tools, ink, and finger and Pencil input. |
 | [layout](layout.md) | `LAY` | Where the parts of the editor go on each device, the fold of the iPhone Duo, and what a fold or a rotation keeps. |
 
 These areas join the table and the block below with their first source file, because `--check`
-fails on a glob that matches no file: `BOK` book-model, `DRW` drawing, `PGE`
+fails on a glob that matches no file: `BOK` book-model, `PGE`
 pages-and-playback, `SHF` shelf-and-storage, `SHR` sharing.
 
 ## Owned paths
@@ -32,7 +33,12 @@ launch-and-composition (APP)
   drawd/drawdApp.swift
   drawd/Info.plist
   drawd/Assets.xcassets/**
+drawing (DRW)
+  drawd/Models/{Cel,PageShape}.swift
+  drawd/Policy/CanvasSettling.swift
+  drawd/ViewModels/EditorViewModel.swift
+  drawd/Views/Editor/{FlipCanvas,CanvasCoordinator,InkCanvasView,PageCanvasView}.swift
 layout (LAY)
-  drawd/Policy/EditorLayout.swift
-  drawd/Views/Editor/{EditorView,EditorArrangement,FlipCanvas}.swift
+  drawd/Policy/{EditorLayout,CanvasViewport}.swift
+  drawd/Views/Editor/{EditorView,EditorArrangement,FlipCanvas,PageCanvasView}.swift
 ```
