@@ -6,25 +6,33 @@ import UIKit
 struct CanvasCoordinatorTests {
     /// A coordinator with a clock that moves only when the coordinator sleeps.
     final class Harness {
-        var time: TimeInterval = 100
-        var onSleep: () -> Void = {}
-        var reports: [(address: CelAddress, strokes: Int)] = []
-        private(set) var coordinator: CanvasCoordinator!
+        /// The coordinator can still be waiting when a test ends, so it owns this.
+        final class State {
+            var time: TimeInterval = 100
+            var onSleep: () -> Void = {}
+            var reports: [(address: CelAddress, strokes: Int)] = []
+        }
+
+        let state = State()
+        let coordinator: CanvasCoordinator
 
         init() {
+            let state = state
             let clock = CanvasCoordinator.Clock(
-                now: { [unowned self] in time },
-                sleep: { [unowned self] seconds in
-                    time += seconds
-                    onSleep()
+                now: { state.time },
+                sleep: { seconds in
+                    state.time += seconds
+                    state.onSleep()
                     await Task.yield()
                 })
             coordinator = CanvasCoordinator(view: PageCanvasView(pageSize: PageShape.wide.size), clock: clock)
-            coordinator.onDrawing = { [unowned self] address, drawing in
-                reports.append((address, drawing.strokes.count))
+            coordinator.onDrawing = { address, drawing in
+                state.reports.append((address, drawing.strokes.count))
                 return UUID()
             }
         }
+
+        var reports: [(address: CelAddress, strokes: Int)] { state.reports }
 
         var ink: InkCanvasView { coordinator.view.ink }
 
@@ -60,7 +68,7 @@ struct CanvasCoordinatorTests {
         #expect(harness.ink.drawing.strokes.isEmpty, "the canvas waits for the late stroke")
 
         var isReported = false
-        harness.onSleep = {
+        harness.state.onSleep = {
             guard !isReported else { return }
             isReported = true
             harness.reportStroke()
@@ -83,6 +91,21 @@ struct CanvasCoordinatorTests {
 
         #expect(harness.reports.isEmpty)
         #expect(harness.ink.drawing.strokes.count == 2)
+    }
+
+    @Test func aChangeOfWhoDrawsWaitsForTheStrokeAndSurvivesACancel() async {
+        let harness = Harness()
+        harness.coordinator.load(Cel(), at: first)
+        harness.coordinator.setFingersDraw(true)
+        #expect(harness.ink.drawingPolicy == .anyInput)
+
+        harness.coordinator.canvasViewDidBeginUsingTool(harness.ink)
+        harness.coordinator.setFingersDraw(false)
+        #expect(harness.ink.drawingPolicy == .anyInput, "the stroke is not finished")
+
+        harness.coordinator.canvasViewDidEndUsingTool(harness.ink)
+        await waitUntil { harness.ink.drawingPolicy == .pencilOnly }
+        #expect(harness.ink.drawingPolicy == .pencilOnly)
     }
 
     @Test func aDrawingSetByCodeIsNotReported() {

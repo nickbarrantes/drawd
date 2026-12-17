@@ -2,10 +2,24 @@
 
 ## Status
 
-The user approved the MVP design on 2026-12-16:
-`docs/superpowers/specs/2026-12-16-flip-book-mvp-design.md`. No app code written yet.
-The plan for its first two steps is
-`docs/superpowers/plans/2026-12-16-first-page.md`. Next: run it, from Task 1.
+Building the MVP on `feature/first-page`, which starts from `docs/session-handoff`. Nothing is
+merged to `main`. The user approved the design and the plan, and allows commits and pushes.
+
+- Design: `docs/superpowers/specs/2026-12-16-flip-book-mvp-design.md`
+- Plan for story 1: `docs/superpowers/plans/2026-12-16-first-page.md`
+- Rules for this repo: `CLAUDE.md`. What is left: `BACKLOG.md`.
+
+**Done, with unit tests:** the code of plan Tasks 1 to 8.
+
+**Not done: nobody has looked at the app on a screen yet.** The app asks the user before it
+gives the simulator tool a device, and that request had no answer. These checks are open:
+
+1. The fold check of Task 3: fold and unfold with strokes on the page. The log line
+   `canvas made` must appear once. If it appears twice, read section 14 of the spec.
+2. The toolbar in every pose (Task 7), dark mode (Task 4), and the zoom through a fold (Task 5).
+3. The lasso keeps its selection after a recolor (DRW-11).
+4. One run of the `Full` test plan.
+5. `docs/device-checklist.md`, on a real iPhone Duo.
 
 **Answers from the user so far:**
 
@@ -14,8 +28,10 @@ The plan for its first two steps is
 - Strokes stay live PencilKit strokes. The user turned down baking them into images,
   because it felt too final. Fill is out of the first draft for the same reason.
 
-The spec replaces "Findings", "Open topics", and "Next steps" below where they differ.
-The `superpowers` skills are not installed on this Mac. Follow the steps by hand.
+**Known here:** this Mac has no git name or email. Use the identity of the earlier commits for
+each commit, or ask the user to set it. The `superpowers` skills are not installed.
+
+Everything below is from the first session. The spec replaces it where they differ.
 
 ## What the user asked for
 

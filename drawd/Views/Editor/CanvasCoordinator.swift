@@ -29,7 +29,7 @@ final class CanvasCoordinator: NSObject, PKCanvasViewDelegate {
         super.init()
         view.ink.delegate = self
         view.ink.drawingGestureRecognizer.addTarget(self, action: #selector(drawingGestureChanged))
-        pencilSensor.onPencil = { [unowned self] in onPencil() }
+        pencilSensor.onPencil = { [weak self] in self?.onPencil() }
         view.addGestureRecognizer(pencilSensor)
     }
 
@@ -110,7 +110,7 @@ final class CanvasCoordinator: NSObject, PKCanvasViewDelegate {
     }
 
     func canvasViewDidEndUsingTool(_ canvasView: PKCanvasView) {
-        settling.toolEnded(at: clock.now())
+        toolEnded()
     }
 
     func canvasViewDrawingDidChange(_ canvasView: PKCanvasView) {
@@ -131,9 +131,18 @@ final class CanvasCoordinator: NSObject, PKCanvasViewDelegate {
         view.inkMoved()
     }
 
+    private func toolEnded() {
+        settling.toolEnded(at: clock.now())
+        // A cancelled stroke has no report, so do not wait for one to change who draws.
+        Task {
+            await settle()
+            applyInput()
+        }
+    }
+
     @objc private func drawingGestureChanged(_ gesture: UIGestureRecognizer) {
         switch gesture.state {
-        case .ended, .cancelled, .failed: settling.toolEnded(at: clock.now())
+        case .ended, .cancelled, .failed: toolEnded()
         default: break
         }
     }
