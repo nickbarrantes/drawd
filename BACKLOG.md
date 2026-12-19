@@ -2,15 +2,7 @@
 
 What is left to build. Remove a story when it ships. Numbers are permanent.
 
-## MVP, in order
-
-2. **The book.** Pages, the strip, flipping, holds, and undo.
-   Plan: `docs/superpowers/plans/2026-12-17-the-book.md`.
-3. **Saving and the shelf.**
-4. **Onion skin and playback.** The first real flip book.
-5. **Layers.** Drawing layers and background layers.
-6. **Share.** GIF and video.
-7. **The Duo and iPad pass.** Every screen in every pose.
+The MVP, stories 1 to 7, is built. `HANDOFF.md` says what is not checked on a real device.
 
 ## Later
 

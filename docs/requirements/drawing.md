@@ -21,6 +21,7 @@ The page as a canvas: strokes, tools, ink, and what a finger and a Pencil do on 
 - **DRW-14** A new version of a drawing does not remove a stroke that was made after it.
 - **DRW-15** The other layers show above and below the ink, at the same zoom and place.
 - **DRW-16** A hidden layer takes no ink, and the editor says that it is hidden.
+- **DRW-17** VoiceOver finds the page as one thing, with its number of strokes. A touch on it draws.
 
 ## Non-goals
 

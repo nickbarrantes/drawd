@@ -87,6 +87,24 @@ final class FlipBookTests: XCTestCase {
         expect(strokes: 1, "the background is on the next page too")
     }
 
+    /// A context menu on a row took the long press, and the drag ended on its "Delete".
+    @MainActor
+    func testADragMovesALayer() {
+        openNewBook()
+        app.buttons["layers"].tap()
+        app.buttons["add-layer"].tap()
+        app.buttons["Background Layer"].tap()
+        let background = app.buttons["Background 1, On every page"]
+        let drawing = app.buttons["Layer 1"]
+        XCTAssertTrue(background.waitForExistence(timeout: 5))
+        XCTAssertGreaterThan(background.frame.minY, drawing.frame.minY)
+        let top = drawing.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5)).withOffset(CGVector(dx: 0, dy: -20))
+        background.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5))
+            .press(forDuration: 0.8, thenDragTo: top, withVelocity: .slow, thenHoldForDuration: 0.5)
+        let isMoved = expectation(for: NSPredicate { _, _ in background.frame.minY < drawing.frame.minY }, evaluatedWith: nil)
+        XCTAssertEqual(XCTWaiter().wait(for: [isMoved], timeout: 5), .completed)
+    }
+
     @MainActor
     func testADragAlongTheStripOpensThePageInTheMiddle() {
         openNewBook()

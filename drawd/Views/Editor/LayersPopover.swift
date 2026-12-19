@@ -70,14 +70,15 @@ struct LayersPopover: View {
             .accessibilityAddTraits(layer.id == model.place.layerID ? .isSelected : [])
         }
         .buttonStyle(.plain)
-        .contextMenu {
+        // No context menu: it takes the long press that moves a row, and a drag ends on "Delete".
+        .swipeActions(allowsFullSwipe: false) {
+            deleteButton(layer)
             Button("Rename", systemImage: "pencil") {
                 name = layer.name
                 renamed = layer
             }
-            deleteButton(layer)
+            .tint(.gray)
         }
-        .swipeActions { deleteButton(layer) }
     }
 
     @ViewBuilder private func deleteButton(_ layer: Layer) -> some View {

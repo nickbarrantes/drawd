@@ -188,4 +188,24 @@ struct EditorViewModelTests {
         try? await Task.sleep(for: .milliseconds(50))
         #expect(closed == 1)
     }
+
+    @Test func closeWaitsForASaveThatRuns() async {
+        let books = MemoryBookStore()
+        var closed = 0
+        let model = EditorViewModel.test(.drawn(pages: 1), books: books) { closed += 1 }
+        await books.slowDown()
+        model.next()
+        model.leaveForeground()
+        while await !books.isSaving { await Task.yield() }
+
+        model.close()
+        try? await Task.sleep(for: .milliseconds(100))
+        #expect(closed == 0)
+
+        await books.fill(true)
+        await books.finishSaves()
+        await waitUntil { model.isCloseBlocked }
+        #expect(model.isCloseBlocked)
+        #expect(closed == 0)
+    }
 }

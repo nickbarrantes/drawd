@@ -45,6 +45,10 @@ final class PageCanvasView: UIView {
         ink.panGestureRecognizer.minimumNumberOfTouches = 2
         ink.accessibilityIdentifier = "page"
         ink.accessibilityLabel = String(localized: "Page")
+        // PencilKit makes an element for every stroke, in the wrong place when the page is zoomed:
+        // over the toolbar. So the page is one element, and a touch on it draws.
+        ink.isAccessibilityElement = true
+        ink.accessibilityTraits = .allowsDirectInteraction
 
         desk.isUserInteractionEnabled = false
         [paper, ink, desk].forEach(addSubview)

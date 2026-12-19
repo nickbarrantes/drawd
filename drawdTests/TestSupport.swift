@@ -34,15 +34,26 @@ actor MemoryBookStore: BookStoring {
     private(set) var saved: [Book] = []
     private(set) var deleted: [Book.ID] = []
     private var isFull = false
+    /// Every save that runs, when saves are slow.
+    private var running: [CheckedContinuation<Void, Never>] = []
+    private var isSlow = false
 
     func fill(_ isFull: Bool) { self.isFull = isFull }
+    func slowDown() { isSlow = true }
+    var isSaving: Bool { !running.isEmpty }
+    func finishSaves() {
+        isSlow = false
+        running.forEach { $0.resume() }
+        running = []
+    }
     func books() -> [BookSummary] { [] }
     func cover(of id: Book.ID) -> [Cel] { [] }
     func load(_ id: Book.ID) throws -> Book {
         guard let book = saved.last(where: { $0.id == id }) else { throw BookStoreError.damaged }
         return book
     }
-    func save(_ book: Book) throws {
+    func save(_ book: Book) async throws {
+        if isSlow { await withCheckedContinuation { running.append($0) } }
         if isFull { throw CocoaError(.fileWriteOutOfSpace) }
         saved.append(book)
     }

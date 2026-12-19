@@ -20,6 +20,7 @@ The shelf of books, when a book saves, and what is on disk.
 - **SHF-12** A drawing that does not open shows as empty, with a warning. Its file stays as
   long as the book.
 - **SHF-13** A book from a newer version of the app does not open, and does not change.
+- **SHF-14** Saves of a book run one after the other, and the book does not close while one runs.
 
 ## Non-goals
 

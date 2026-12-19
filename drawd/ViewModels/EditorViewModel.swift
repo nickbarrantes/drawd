@@ -36,6 +36,7 @@ final class EditorViewModel {
     @ObservationIgnored private var recoloredStrokes: Set<UUID> = []
     @ObservationIgnored private var saveTiming = SaveTiming()
     @ObservationIgnored private var saveTask: Task<Void, Never>?
+    @ObservationIgnored private var running: Task<Void, Never>?
     @ObservationIgnored private var isClosing = false
 
     /// - Parameter isOnDisk: false for a book that was made now.
@@ -209,8 +210,20 @@ final class EditorViewModel {
         }
     }
 
-    /// An empty book is not worth a file.
+    /// Saves run one after the other. So an old book never replaces a newer one, and the last
+    /// save knows if the one before it did not work.
     private func save() async {
+        let last = running
+        let save = Task {
+            await last?.value
+            await write()
+        }
+        running = save
+        await save.value
+    }
+
+    /// An empty book is not worth a file.
+    private func write() async {
         guard saveTiming.due != nil, !(book.isBlank && !isOnDisk) else { return }
         saveTiming.saved()
         do {

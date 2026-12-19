@@ -27,6 +27,7 @@ The strip of pages, flipping, the onion skin, and playback.
 - **PGE-18** When playback stops, the page where it began shows.
 - **PGE-19** A touch on the page stops playback.
 - **PGE-20** If the screen is late, playback skips pages and keeps its speed.
+- **PGE-21** Play works while the strip still moves after a drag.
 
 ## Non-goals
 
