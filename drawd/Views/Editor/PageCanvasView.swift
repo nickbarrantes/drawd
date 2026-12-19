@@ -87,7 +87,7 @@ final class PageCanvasView: UIView {
             picture.backgroundColor = .white
             picture.isOpaque = true
         }
-        if slot == .onionSkin { picture.alpha = 0.25 }
+        if slot == .onionSkin { picture.alpha = 0.35 }
         picture.follow(ink)
         return picture
     }

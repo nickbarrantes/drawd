@@ -62,4 +62,23 @@ final class FlipBookTests: XCTestCase {
         expect(strokes: 1, "page 1 after the book opens again")
         XCTAssertTrue(app.buttons["Page 1 of 4"].exists)
     }
+
+    /// The drawing layer is above the ink here, and must not take its touches.
+    @MainActor
+    func testABackgroundLayerTakesInkUnderTheOtherLayer() {
+        openNewBook()
+        draw(at: 0.3)
+        expect(strokes: 1, "the drawing layer")
+        app.buttons["layers"].tap()
+        app.buttons["add-layer"].tap()
+        app.buttons["Background Layer"].tap()
+        expect(strokes: 0, "the background layer is new")
+        // A tap outside closes a popover and a sheet.
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.1)).tap()
+        XCTAssertTrue(app.buttons["add-layer"].waitForNonExistence(timeout: 5))
+        draw(at: 0.6)
+        expect(strokes: 1, "the background layer")
+        app.buttons["next"].tap()
+        expect(strokes: 1, "the background is on the next page too")
+    }
 }

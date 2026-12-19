@@ -41,6 +41,9 @@ final class PictureCanvasView: PKCanvasView {
     override var undoManager: UndoManager? { nil }
     override var canBecomeFirstResponder: Bool { false }
 
+    /// A canvas takes touches even when user interaction is off, so the ink below would get none.
+    override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? { nil }
+
     func follow(_ ink: PKCanvasView) {
         if frame != ink.frame { frame = ink.frame }
         if minimumZoomScale != ink.minimumZoomScale { minimumZoomScale = ink.minimumZoomScale }
