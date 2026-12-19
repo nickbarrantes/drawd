@@ -11,6 +11,8 @@ struct PageStrip: View {
     /// True while the strip moves because a person drags it. A move by code must not change the
     /// open page.
     @State private var isDragged = false
+    /// True while the finger is still on the strip.
+    @State private var isTouched = false
 
     private static let thickness: CGFloat = 60
     private static let spacing: CGFloat = 8
@@ -44,6 +46,7 @@ struct PageStrip: View {
             }
             .onScrollPhaseChange { old, phase in
                 isDragged = phase == .interacting || (phase == .decelerating && old == .interacting)
+                isTouched = phase == .interacting
                 if isDragged { openMiddle() }
                 // A page that is dragged to a new place scrolls the strip too.
                 if phase == .idle { showOpenPage() }
@@ -64,7 +67,8 @@ struct PageStrip: View {
     }
 
     private func openMiddle() {
-        guard model.book.pages.indices.contains(middle) else { return }
+        // A strip that still coasts must not stop a book that plays.
+        guard isTouched || !model.playback.isPlaying, model.book.pages.indices.contains(middle) else { return }
         let page = model.book.pages[middle].id
         if page != model.place.pageID { model.go(to: page) }
     }
