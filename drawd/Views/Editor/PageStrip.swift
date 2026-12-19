@@ -25,10 +25,10 @@ struct PageStrip: View {
         GeometryReader { proxy in
             let room = axis == .horizontal ? proxy.size.width - thumbnail.width : proxy.size.height - thumbnail.height
             ScrollView(axis == .horizontal ? .horizontal : .vertical) {
-                pages
-                    .scrollTargetLayout()
-                    .reorderContainer(for: Page.self) { move($0) }
+                pages.scrollTargetLayout()
             }
+            // On the whole strip, so a page can drop in the space after the last one.
+            .reorderContainer(for: Page.self) { move($0) }
             .scrollIndicators(.hidden)
             .contentMargins(axis == .horizontal ? .horizontal : .vertical, max(room / 2, 0), for: .scrollContent)
             .scrollTargetBehavior(.viewAligned(limitBehavior: .never))
@@ -45,18 +45,22 @@ struct PageStrip: View {
             .onScrollPhaseChange { old, phase in
                 isDragged = phase == .interacting || (phase == .decelerating && old == .interacting)
                 if isDragged { openMiddle() }
+                // A page that is dragged to a new place scrolls the strip too.
+                if phase == .idle { showOpenPage() }
             }
             .onChange(of: proxy.size, initial: true) { position.scrollTo(id: model.place.pageID, anchor: .center) }
         }
-        .onChange(of: model.place.pageID) { _, page in
-            guard !isDragged else { return }
-            withAnimation(.snappy(duration: 0.2)) { position.scrollTo(id: page, anchor: .center) }
-        }
+        .onChange(of: [model.place.pageID] + model.book.pages.map(\.id)) { if !isDragged { showOpenPage() } }
         .sensoryFeedback(.selection, trigger: model.place.pageID)
     }
 
     private var step: CGFloat {
         (axis == .horizontal ? thumbnail.width : thumbnail.height) + Self.spacing
+    }
+
+    private func showOpenPage() {
+        guard model.book.pageIndex(model.place.pageID) != middle else { return }
+        withAnimation(.snappy(duration: 0.2)) { position.scrollTo(id: model.place.pageID, anchor: .center) }
     }
 
     private func openMiddle() {
