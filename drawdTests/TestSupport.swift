@@ -1,5 +1,6 @@
 import PencilKit
 import UIKit
+@testable import drawd
 
 extension UIView {
     func firstSubview<T: UIView>(of type: T.Type) -> T? {
@@ -25,5 +26,42 @@ nonisolated extension PKStroke {
         }
         return PKStroke(ink: PKInk(.pen, color: color),
                         path: PKStrokePath(controlPoints: points, creationDate: Date(timeIntervalSince1970: 0)))
+    }
+}
+
+/// Books in memory.
+actor MemoryBookStore: BookStoring {
+    private(set) var saved: [Book] = []
+    private(set) var deleted: [Book.ID] = []
+    private var isFull = false
+
+    func fill(_ isFull: Bool) { self.isFull = isFull }
+    func books() -> [BookSummary] { [] }
+    func cover(of id: Book.ID) -> [Cel] { [] }
+    func load(_ id: Book.ID) throws -> Book {
+        guard let book = saved.last(where: { $0.id == id }) else { throw BookStoreError.damaged }
+        return book
+    }
+    func save(_ book: Book) throws {
+        if isFull { throw CocoaError(.fileWriteOutOfSpace) }
+        saved.append(book)
+    }
+    func rename(_ id: Book.ID, to title: String) {}
+    func duplicate(_ id: Book.ID) {}
+    func delete(_ id: Book.ID) { deleted.append(id) }
+}
+
+/// A ticker that a test moves by hand.
+final class ManualTicker: PlaybackTicking {
+    private(set) var onTick: ((TimeInterval) -> Void)?
+    func start(_ onTick: @escaping (TimeInterval) -> Void) { self.onTick = onTick }
+    func stop() { onTick = nil }
+}
+
+extension EditorViewModel {
+    static func test(_ book: Book = Book(), books: MemoryBookStore = MemoryBookStore(),
+                     ticker: ManualTicker = ManualTicker(), onClose: @escaping () -> Void = {}) -> EditorViewModel {
+        EditorViewModel(book: book, services: AppServices(preferences: MemoryPreferenceStore(), books: books,
+                                                          makeTicker: { ticker }), onClose: onClose)
     }
 }

@@ -6,7 +6,7 @@ struct drawdApp: App {
 
     var body: some Scene {
         WindowGroup {
-            EditorView(services: services)
+            RootView(services: services)
         }
     }
 }

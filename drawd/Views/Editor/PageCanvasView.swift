@@ -1,10 +1,17 @@
 import PencilKit
 import UIKit
 
-/// White paper, the live ink on it, and the desk around it. It keeps its place on the page
-/// when its size changes.
+/// White paper, the live ink on it, the pictures around the ink, and the desk around the page.
+/// It keeps its place on the page when its size changes.
 final class PageCanvasView: UIView {
+    /// The pictures, bottom to top. The live ink is between `below` and `above`.
+    enum Slot: Int {
+        case under, onionSkin, below, above, film
+    }
+
     let ink = InkCanvasView()
+    var onTouchWhilePlaying: () -> Void = {}
+    private var pictures: [Slot: PictureCanvasView] = [:]
     private let paper = UIView()
     private let desk = DeskView()
 
@@ -56,6 +63,48 @@ final class PageCanvasView: UIView {
         place()
     }
 
+    /// Shows a drawing that takes no ink. Nil removes it: each canvas costs memory, and most
+    /// books need one or two.
+    func show(_ drawing: PKDrawing?, in slot: Slot) {
+        guard let drawing else {
+            pictures.removeValue(forKey: slot)?.removeFromSuperview()
+            return
+        }
+        let picture = pictures[slot] ?? addPicture(slot)
+        picture.drawing = drawing
+    }
+
+    private func addPicture(_ slot: Slot) -> PictureCanvasView {
+        let picture = PictureCanvasView()
+        pictures[slot] = picture
+        let higher = pictures.filter { $0.key.rawValue > slot.rawValue }.min { $0.key.rawValue < $1.key.rawValue }?.value
+        switch slot {
+        case .under, .onionSkin, .below: insertSubview(picture, belowSubview: higher.map { isUnderInk($0) ? $0 : ink } ?? ink)
+        case .above: insertSubview(picture, aboveSubview: ink)
+        case .film:
+            insertSubview(picture, belowSubview: desk)
+            picture.backgroundColor = .white
+            picture.isOpaque = true
+        }
+        if slot == .onionSkin { picture.alpha = 0.25 }
+        picture.follow(ink)
+        return picture
+    }
+
+    private func isUnderInk(_ view: UIView) -> Bool {
+        guard let place = subviews.firstIndex(of: view), let inkPlace = subviews.firstIndex(of: ink) else { return false }
+        return place < inkPlace
+    }
+
+    /// The film takes every touch while it plays.
+    override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+        pictures[.film] != nil && bounds.contains(point) ? self : super.hitTest(point, with: event)
+    }
+
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+        if pictures[.film] != nil { onTouchWhilePlaying() }
+    }
+
     @objc func fitPage() {
         viewport = .fitting(pageSize)
         UIView.animate(withDuration: 0.25) { self.place() }
@@ -104,6 +153,7 @@ final class PageCanvasView: UIView {
     private func placePaper() {
         paper.frame = paperFrame
         desk.hole = paperFrame
+        for picture in pictures.values { picture.follow(ink) }
     }
 }
 

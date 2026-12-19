@@ -10,7 +10,7 @@ struct EditorIdentityTests {
     @Test func aChangeOfSizeKeepsTheSameCanvasAndItsStrokes() throws {
         let scene = try #require(UIApplication.shared.connectedScenes.first as? UIWindowScene)
         let window = UIWindow(windowScene: scene)
-        window.rootViewController = UIHostingController(rootView: EditorView(services: AppServices(preferences: MemoryPreferenceStore())))
+        window.rootViewController = UIHostingController(rootView: EditorView(model: .test(Book.drawn(pages: 3))))
         window.isHidden = false
         defer { window.isHidden = true }
 
@@ -21,13 +21,13 @@ struct EditorIdentityTests {
         }
 
         resize(466, 678)
-        let canvas = try #require(window.firstSubview(of: PKCanvasView.self))
+        let canvas = try #require(window.firstSubview(of: InkCanvasView.self))
         canvas.drawing = PKDrawing(strokes: [.line()])
         let firstSize = canvas.bounds.size
 
         for (width, height) in [(669.0, 951.0), (951.0, 669.0), (678.0, 466.0), (466.0, 678.0)] {
             resize(width, height)
-            let current = try #require(window.firstSubview(of: PKCanvasView.self))
+            let current = try #require(window.firstSubview(of: InkCanvasView.self))
             #expect(current === canvas)
             #expect(current.drawing.strokes.count == 1)
             #expect(current.bounds.width > 0 && current.bounds.height > 0)

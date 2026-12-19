@@ -3,7 +3,7 @@ import UIKit
 
 /// Connects the live ink to the rest of the app. It knows which drawing the canvas holds, and
 /// gives each finished stroke back to that drawing only.
-final class CanvasCoordinator: NSObject, PKCanvasViewDelegate {
+final class CanvasCoordinator: NSObject, PKCanvasViewDelegate, LiveCanvas {
     struct Clock {
         var now: () -> TimeInterval = { ProcessInfo.processInfo.systemUptime }
         var sleep: (TimeInterval) async -> Void = { try? await Task.sleep(for: .seconds($0)) }
@@ -13,6 +13,7 @@ final class CanvasCoordinator: NSObject, PKCanvasViewDelegate {
     var onDrawing: (CelAddress, PKDrawing) -> UUID? = { _, _ in nil }
     var onSelection: (Set<UUID>) -> Void = { _ in }
     var onPencil: () -> Void = {}
+    var onSwipe: (UISwipeGestureRecognizer.Direction) -> Void = { _ in }
 
     let view: PageCanvasView
     private let clock: Clock
@@ -23,6 +24,9 @@ final class CanvasCoordinator: NSObject, PKCanvasViewDelegate {
     private var fingersDraw = true
     private var tools: ToolSettings?
     private let pencilSensor = PencilSensor()
+    private var lastPencil: TimeInterval?
+    private var stack: PageStack?
+    private var filmPage: Int?
 
     init(view: PageCanvasView, clock: Clock = Clock()) {
         self.view = view
@@ -30,8 +34,35 @@ final class CanvasCoordinator: NSObject, PKCanvasViewDelegate {
         super.init()
         view.ink.delegate = self
         view.ink.drawingGestureRecognizer.addTarget(self, action: #selector(drawingGestureChanged))
-        pencilSensor.onPencil = { [weak self] in self?.onPencil() }
+        pencilSensor.onPencil = { [weak self] in self?.pencilTouched() }
         view.addGestureRecognizer(pencilSensor)
+        for direction in [UISwipeGestureRecognizer.Direction.left, .right] {
+            let swipe = UISwipeGestureRecognizer(target: self, action: #selector(swiped))
+            swipe.direction = direction
+            swipe.allowedTouchTypes = [UITouch.TouchType.direct.rawValue as NSNumber]
+            view.addGestureRecognizer(swipe)
+        }
+    }
+
+    // MARK: Around the ink
+
+    func show(_ stack: PageStack) {
+        guard stack != self.stack else { return }
+        let old = self.stack
+        self.stack = stack
+        if stack.under != old?.under { view.show(stack.under.isEmpty ? nil : stack.under.merged, in: .under) }
+        if stack.pageBefore != old?.pageBefore || stack.pageAfter != old?.pageAfter {
+            view.show(stack.onionSkin, in: .onionSkin)
+        }
+        if stack.below != old?.below { view.show(stack.below.isEmpty ? nil : stack.below.merged, in: .below) }
+        if stack.above != old?.above { view.show(stack.above.isEmpty ? nil : stack.above.merged, in: .above) }
+        view.ink.isHidden = !stack.isInkVisible
+    }
+
+    func show(_ film: PlaybackViewModel.Film?) {
+        guard film?.page != filmPage else { return }
+        filmPage = film?.page
+        view.show(film?.drawing, in: .film)
     }
 
     // MARK: Tools and input
@@ -49,6 +80,17 @@ final class CanvasCoordinator: NSObject, PKCanvasViewDelegate {
     func setFingersDraw(_ fingersDraw: Bool) {
         self.fingersDraw = fingersDraw
         applyInput()
+    }
+
+    private func pencilTouched() {
+        lastPencil = clock.now()
+        onPencil()
+    }
+
+    @objc private func swiped(_ swipe: UISwipeGestureRecognizer) {
+        let sincePencil = isSettled ? lastPencil.map { clock.now() - $0 } : 0
+        guard InputPolicy.swipeFlips(fingersDraw: fingersDraw, sincePencil: sincePencil) else { return }
+        onSwipe(swipe.direction)
     }
 
     private func applyInput() {
@@ -86,6 +128,8 @@ final class CanvasCoordinator: NSObject, PKCanvasViewDelegate {
         let selection = next.selection.intersection(next.cel.drawing.strokes.map(\.id))
         if !selection.isEmpty { view.ink.selection = selection }
     }
+
+    var isSettled: Bool { settling.isSettled(at: clock.now()) }
 
     /// Waits until the canvas has reported its last stroke, and gives that stroke back.
     func settle() async {
@@ -136,6 +180,7 @@ final class CanvasCoordinator: NSObject, PKCanvasViewDelegate {
     }
 
     private func toolEnded() {
+        if lastPencil != nil { lastPencil = clock.now() }
         settling.toolEnded(at: clock.now())
         // A cancelled stroke has no report, so do not wait for one to change who draws.
         Task {

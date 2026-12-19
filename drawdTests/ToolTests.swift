@@ -118,7 +118,7 @@ struct StrokeRecoloringTests {
     }
 
     @Test func pickingAColorRecolorsTheSelection() {
-        let model = EditorViewModel(services: AppServices(preferences: MemoryPreferenceStore()))
+        let model = EditorViewModel.test()
         _ = model.inkChanged(PKDrawing(strokes: [.line(), .line()]), at: model.address)
         let before = model.cel
         model.pick(InkColor.palette[2])

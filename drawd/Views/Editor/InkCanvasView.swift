@@ -12,3 +12,35 @@ final class InkCanvasView: PKCanvasView {
     /// tools. The system looks up the responder chain for an input view, and finds this empty one.
     override var inputView: UIView? { noKeyboard }
 }
+
+/// Ink that shows and takes no touch. It has the same place and zoom as the live ink.
+final class PictureCanvasView: PKCanvasView {
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        isUserInteractionEnabled = false
+        isAccessibilityElement = false
+        accessibilityElementsHidden = true
+        overrideUserInterfaceStyle = .light
+        backgroundColor = .clear
+        isOpaque = false
+        showsHorizontalScrollIndicator = false
+        showsVerticalScrollIndicator = false
+        contentInsetAdjustmentBehavior = .never
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError("not used") }
+
+    override var undoManager: UndoManager? { nil }
+    override var canBecomeFirstResponder: Bool { false }
+
+    func follow(_ ink: PKCanvasView) {
+        if frame != ink.frame { frame = ink.frame }
+        if minimumZoomScale != ink.minimumZoomScale { minimumZoomScale = ink.minimumZoomScale }
+        if maximumZoomScale != ink.maximumZoomScale { maximumZoomScale = ink.maximumZoomScale }
+        if zoomScale != ink.zoomScale { zoomScale = ink.zoomScale }
+        if contentSize != ink.contentSize { contentSize = ink.contentSize }
+        if contentInset != ink.contentInset { contentInset = ink.contentInset }
+        if contentOffset != ink.contentOffset { contentOffset = ink.contentOffset }
+    }
+}

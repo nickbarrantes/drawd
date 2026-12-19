@@ -1,18 +1,57 @@
 import SwiftUI
 
-/// The tools, the ink, and the book menu, in standard toolbars. The system moves them to the
+/// Everything except the pages, in standard toolbars. The system moves them to the
 /// side of an iPhone Duo, and moves the ones that do not fit to an overflow menu.
 struct EditorToolbar: ToolbarContent {
     var model: EditorViewModel
     @Binding var isInkShown: Bool
+    @Binding var areLayersShown: Bool
 
     private var tools: ToolsViewModel { model.tools }
 
     var body: some ToolbarContent {
+        ToolbarItem(placement: .topBarLeading) {
+            Button("Books", systemImage: "chevron.backward") { model.close() }
+                .accessibilityIdentifier("close")
+        }
+        .visibilityPriority(.high)
+        ToolbarItem(placement: .topBarLeading) {
+            Button("Undo", systemImage: "arrow.uturn.backward") { model.undo() }
+                .disabled(!model.history.canUndo)
+                .accessibilityIdentifier("undo")
+        }
+        .visibilityPriority(.high)
+        ToolbarItem(placement: .topBarLeading) {
+            Button("Redo", systemImage: "arrow.uturn.forward") { model.redo() }
+                .disabled(!model.history.canRedo)
+                .accessibilityIdentifier("redo")
+        }
+        ToolbarItem(placement: .topBarTrailing) {
+            Toggle("Onion Skin", systemImage: "square.2.layers.3d.bottom.filled", isOn: Bindable(tools).isOnionSkinOn)
+                .accessibilityIdentifier("onion-skin")
+        }
+        ToolbarItem(placement: .topBarTrailing) {
+            Button("Layers", systemImage: "square.3.layers.3d") { areLayersShown.toggle() }
+                .accessibilityIdentifier("layers")
+                .popover(isPresented: $areLayersShown) { LayersPopover(model: model) }
+        }
+        ToolbarItem(placement: .topBarTrailing) {
+            Menu("Share", systemImage: "square.and.arrow.up") {
+                Button("GIF", systemImage: "photo.stack") { model.share(as: .gif) }
+                Button("Video", systemImage: "film") { model.share(as: .video) }
+            }
+            .accessibilityIdentifier("share")
+        }
         ToolbarItem(placement: .topBarTrailing) {
             Menu("Book", systemImage: "ellipsis") {
+                Picker("Speed", selection: Binding(get: { model.book.speed }, set: { model.edit(.setSpeed($0)) })) {
+                    Text("Slow").tag(BookSpeed.slow)
+                    Text("Normal").tag(BookSpeed.normal)
+                    Text("Fast").tag(BookSpeed.fast)
+                }
                 Toggle("Draw with Finger", isOn: Bindable(tools).fingersDraw)
             }
+            .accessibilityIdentifier("book-menu")
         }
         ToolbarItem(placement: .bottomBar) { button(.pen) }
             .visibilityPriority(.high)

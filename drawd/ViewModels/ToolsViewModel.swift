@@ -1,6 +1,6 @@
 import Observation
 
-/// The selected tool, its width and color, and who draws.
+/// The selected tool, its width and color, who draws, and the onion skin.
 @Observable
 final class ToolsViewModel {
     private let store: any PreferenceStore
@@ -8,6 +8,7 @@ final class ToolsViewModel {
     private var fingerChoice: Bool?
     private var pencilSeen: Bool
     private var systemPencilOnly = false
+    var isOnionSkinOn: Bool { didSet { save() } }
 
     init(store: any PreferenceStore) {
         self.store = store
@@ -15,6 +16,7 @@ final class ToolsViewModel {
         settings = preferences.tools
         fingerChoice = preferences.fingerChoice
         pencilSeen = preferences.pencilSeen
+        isOnionSkinOn = preferences.onionSkin ?? true
     }
 
     func select(_ tool: DrawingTool) {
@@ -58,6 +60,9 @@ final class ToolsViewModel {
     }
 
     private func save() {
-        store.preferences = Preferences(tools: settings, fingerChoice: fingerChoice, pencilSeen: pencilSeen)
+        store.preferences.tools = settings
+        store.preferences.fingerChoice = fingerChoice
+        store.preferences.pencilSeen = pencilSeen
+        store.preferences.onionSkin = isOnionSkinOn
     }
 }

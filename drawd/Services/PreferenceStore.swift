@@ -5,6 +5,9 @@ nonisolated struct Preferences: Equatable, Codable, Sendable {
     var tools = ToolSettings()
     var fingerChoice: Bool?
     var pencilSeen = false
+    // Optional, so preferences from an older version of the app still open.
+    var onionSkin: Bool?
+    var hasOpenedABook: Bool?
 }
 
 protocol PreferenceStore: AnyObject {
