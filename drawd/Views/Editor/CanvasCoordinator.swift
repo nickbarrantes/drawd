@@ -24,6 +24,7 @@ final class CanvasCoordinator: NSObject, PKCanvasViewDelegate, LiveCanvas {
     private var fingersDraw = true
     private var tools: ToolSettings?
     private let pencilSensor = PencilSensor()
+    private var swipes: [UISwipeGestureRecognizer] = []
     private var lastPencil: TimeInterval?
     private var stack: PageStack?
     private var filmPage: Int?
@@ -40,7 +41,9 @@ final class CanvasCoordinator: NSObject, PKCanvasViewDelegate, LiveCanvas {
             let swipe = UISwipeGestureRecognizer(target: self, action: #selector(swiped))
             swipe.direction = direction
             swipe.allowedTouchTypes = [UITouch.TouchType.direct.rawValue as NSNumber]
+            swipe.isEnabled = false
             view.addGestureRecognizer(swipe)
+            swipes.append(swipe)
         }
     }
 
@@ -94,9 +97,11 @@ final class CanvasCoordinator: NSObject, PKCanvasViewDelegate, LiveCanvas {
     }
 
     private func applyInput() {
+        guard settling.isSettled(at: clock.now()) else { return }
+        // A swipe takes the touch from the ink, so a finger that draws could not draw sideways.
+        for swipe in swipes { swipe.isEnabled = !fingersDraw }
         let policy: PKCanvasViewDrawingPolicy = fingersDraw ? .anyInput : .pencilOnly
-        guard view.ink.drawingPolicy != policy, settling.isSettled(at: clock.now()) else { return }
-        view.ink.drawingPolicy = policy
+        if view.ink.drawingPolicy != policy { view.ink.drawingPolicy = policy }
     }
 
     // MARK: Loading

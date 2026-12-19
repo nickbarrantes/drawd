@@ -105,6 +105,20 @@ final class FlipBookTests: XCTestCase {
         XCTAssertEqual(XCTWaiter().wait(for: [isMoved], timeout: 5), .completed)
     }
 
+    /// The swipe that flips a page must not take a line from a finger that draws.
+    @MainActor
+    func testAFingerDrawsSideways() {
+        openNewBook()
+        func line(from start: CGFloat, to end: CGFloat) {
+            page.coordinate(withNormalizedOffset: CGVector(dx: start, dy: 0.5))
+                .press(forDuration: 0.05, thenDragTo: page.coordinate(withNormalizedOffset: CGVector(dx: end, dy: 0.5)))
+        }
+        line(from: 0.2, to: 0.8)
+        expect(strokes: 1, "left to right")
+        line(from: 0.8, to: 0.2)
+        expect(strokes: 2, "right to left")
+    }
+
     @MainActor
     func testADragAlongTheStripOpensThePageInTheMiddle() {
         openNewBook()

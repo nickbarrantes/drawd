@@ -43,6 +43,19 @@ struct CanvasCoordinatorTests {
         }
     }
 
+    /// A swipe takes the touch from the ink, so it must be off while fingers draw.
+    @Test func aSwipeIsOnOnlyWhenFingersDoNotDraw() {
+        let harness = Harness()
+        func swipes() -> [Bool] {
+            (harness.coordinator.view.gestureRecognizers ?? []).filter { $0 is UISwipeGestureRecognizer }.map(\.isEnabled)
+        }
+        #expect(swipes() == [false, false])
+        harness.coordinator.setFingersDraw(false)
+        #expect(swipes() == [true, true])
+        harness.coordinator.setFingersDraw(true)
+        #expect(swipes() == [false, false])
+    }
+
     let first = CelAddress(pageID: UUID(), layerID: UUID())
     let second = CelAddress(pageID: UUID(), layerID: UUID())
     let twoStrokes = Cel().with(PKDrawing(strokes: [.line(), .line()]))
