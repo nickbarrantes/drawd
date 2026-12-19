@@ -15,6 +15,11 @@ final class InkCanvasView: PKCanvasView {
 
     override var undoManager: UndoManager? { nil }
 
+    func describe(_ drawing: PKDrawing) {
+        let count = drawing.strokes.count
+        accessibilityValue = count == 1 ? String(localized: "1 stroke") : String(localized: "\(count) strokes")
+    }
+
     /// PencilKit's lasso selection accepts typed text, so the system shows a keyboard over the
     /// tools. The system looks up the responder chain for an input view, and finds this empty one.
     override var inputView: UIView? { noKeyboard }

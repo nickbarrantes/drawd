@@ -122,7 +122,7 @@ private struct PageMenu: View {
         Button("Insert Page After", systemImage: "plus") { model.edit(.addPage(after: page.id)) }
             .disabled(!BookEditing.canAddPage(to: model.book))
         Picker(selection: Binding(get: { page.hold }, set: { model.edit(.setHold(page.id, $0)) })) {
-            ForEach(BookEditing.holds, id: \.self) { Text("\($0) beats").tag($0) }
+            ForEach(BookEditing.holds, id: \.self) { Text($0 == 1 ? "1 beat" : "\($0) beats").tag($0) }
         } label: {
             Label("Hold", systemImage: "timer")
         }

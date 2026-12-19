@@ -27,18 +27,17 @@ final class ShareViewModel {
         task = Task {
             do {
                 let file = try await exporter.export(book, as: format) { await self.progressed($0) }
-                if Task.isCancelled { await exporter.discard(file) } else { state = .ready(file) }
+                if !Task.isCancelled { state = .ready(file) }
             } catch {
                 if !Task.isCancelled { state = .failed }
             }
         }
     }
 
-    /// Cancels the work, or deletes the file once the share sheet is done with it.
+    /// Cancels the work, or ends the share. The file stays until the app starts again.
     func close() {
         task?.cancel()
         task = nil
-        if case .ready(let file) = state { Task { await exporter.discard(file) } }
         state = .idle
     }
 

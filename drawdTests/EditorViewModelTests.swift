@@ -178,4 +178,14 @@ struct EditorViewModelTests {
         #expect(isClosed)
         #expect(await books.saved.count == 1)
     }
+
+    @Test func twoTapsOnBooksCloseOnce() async {
+        var closed = 0
+        let model = EditorViewModel.test(.drawn(pages: 1)) { closed += 1 }
+        model.close()
+        model.close()
+        await waitUntil { closed > 0 }
+        try? await Task.sleep(for: .milliseconds(50))
+        #expect(closed == 1)
+    }
 }

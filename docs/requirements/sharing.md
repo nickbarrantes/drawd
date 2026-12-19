@@ -11,7 +11,7 @@ A book as a file for other apps.
 - **SHR-5** The time of every page in a GIF adds up to the time of the book.
 - **SHR-6** Hidden layers and the onion skin are not in the file. The paper is white.
 - **SHR-7** The app shows how far the file is, and can cancel it.
-- **SHR-8** The app deletes the file after the share sheet closes.
+- **SHR-8** The app deletes the files it shared the next time it starts.
 
 ## Non-goals
 

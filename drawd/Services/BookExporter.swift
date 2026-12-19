@@ -15,8 +15,9 @@ nonisolated protocol BookExporting: Sendable {
     /// Returns a file in a folder of its own. Stops if the task is cancelled.
     func export(_ book: Book, as format: ExportFormat,
                 progress: @escaping @Sendable (Double) async -> Void) async throws -> URL
-    /// Deletes an exported file and its folder.
-    func discard(_ file: URL) async
+    /// Deletes every exported file. Not when the share sheet closes: the system can still copy
+    /// the file then, for example while it asks to add to Photos.
+    func removeOldFiles() async
 }
 
 nonisolated enum ExportError: Error {
@@ -53,8 +54,8 @@ actor BookExporter: BookExporting {
         return file
     }
 
-    func discard(_ file: URL) {
-        try? FileManager.default.removeItem(at: file.deletingLastPathComponent())
+    func removeOldFiles() {
+        try? FileManager.default.removeItem(at: root)
     }
 
     private func picture(_ book: Book, page: Int, size: CGSize) async throws -> CGImage {

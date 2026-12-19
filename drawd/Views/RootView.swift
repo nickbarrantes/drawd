@@ -13,7 +13,7 @@ struct RootView: View {
         ZStack {
             if let editor = shelf.editor {
                 EditorView(model: editor)
-                    .id(editor.book.id)
+                    .id(ObjectIdentifier(editor))
                     .transition(.opacity)
             } else if shelf.isReady {
                 ShelfView(model: shelf)

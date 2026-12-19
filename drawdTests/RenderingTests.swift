@@ -77,7 +77,7 @@ struct RenderingTests {
         let whole = CGImageSourceCopyProperties(gif, nil) as? [CFString: Any]
         #expect((whole?[kCGImagePropertyGIFDictionary] as? [CFString: Any])?[kCGImagePropertyGIFLoopCount] as? Int == 0)
         #expect(CGImageSourceCreateImageAtIndex(gif, 0, nil)?.width == 800)
-        await exporter.discard(file)
+        await exporter.removeOldFiles()
         #expect(!FileManager.default.fileExists(atPath: file.path))
     }
 
@@ -87,7 +87,7 @@ struct RenderingTests {
         let track = try #require(try await asset.loadTracks(withMediaType: .video).first)
         #expect(try await track.load(.naturalSize) == CGSize(width: 1920, height: 1440))
         #expect(abs(try await asset.load(.duration).seconds - 3) < 0.05)
-        await exporter.discard(file)
+        await exporter.removeOldFiles()
     }
 
     @Test func anExportThatIsCancelledLeavesNoFile() async throws {

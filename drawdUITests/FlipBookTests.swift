@@ -11,7 +11,7 @@ final class FlipBookTests: XCTestCase {
 
     @MainActor
     private func openNewBook() {
-        app = XCUIApplication()
+        app = XCUIApplication.withDefaultPreferences()
         app.launch()
         let newBook = app.buttons["new-book"]
         if newBook.waitForExistence(timeout: 3) { newBook.tap() }
@@ -44,6 +44,11 @@ final class FlipBookTests: XCTestCase {
             draw(at: 0.2 + 0.15 * CGFloat(number - 1))
             expect(strokes: 1, "page \(number) has its own stroke only")
         }
+
+        let picture = XCTAttachment(screenshot: app.screenshot())
+        picture.name = "editor"
+        picture.lifetime = .keepAlways
+        add(picture)
 
         app.buttons["undo"].tap()
         expect(strokes: 0, "undo takes the stroke away")

@@ -8,7 +8,7 @@ final class LaunchTests: XCTestCase {
     /// LAY-5, LAY-6. The other tools can be in the overflow menu on a small display.
     @MainActor
     func testTheMostUsedControlsAreInReach() {
-        let app = XCUIApplication()
+        let app = XCUIApplication.withDefaultPreferences()
         app.launch()
         XCTAssertEqual(app.state, .runningForeground)
         let newBook = app.buttons["new-book"]

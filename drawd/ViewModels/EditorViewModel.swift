@@ -36,6 +36,7 @@ final class EditorViewModel {
     @ObservationIgnored private var recoloredStrokes: Set<UUID> = []
     @ObservationIgnored private var saveTiming = SaveTiming()
     @ObservationIgnored private var saveTask: Task<Void, Never>?
+    @ObservationIgnored private var isClosing = false
 
     /// - Parameter isOnDisk: false for a book that was made now.
     init(book: Book, isOnDisk: Bool = false, services: AppServices, onClose: @escaping () -> Void = {}) {
@@ -233,6 +234,8 @@ final class EditorViewModel {
 
     /// Saves and closes. A book that cannot be saved stays open.
     func close() {
+        guard !isClosing else { return }
+        isClosing = true
         perform {
             Task {
                 self.saveTask?.cancel()
@@ -240,7 +243,11 @@ final class EditorViewModel {
                     try? await self.books.delete(self.book.id)
                 } else {
                     await self.save()
-                    guard !self.isSaveFailing else { return self.isCloseBlocked = true }
+                    guard !self.isSaveFailing else {
+                        self.isClosing = false
+                        self.isCloseBlocked = true
+                        return
+                    }
                 }
                 self.onClose()
             }

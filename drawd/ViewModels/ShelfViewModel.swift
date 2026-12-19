@@ -26,6 +26,7 @@ final class ShelfViewModel {
     /// The first launch opens a new book. Later ones open the shelf.
     func start() async {
         guard !isReady else { return }
+        await services.exporter.removeOldFiles()
         await refresh()
         if books.isEmpty, services.preferences.preferences.hasOpenedABook != true { addBook() }
         isReady = true
