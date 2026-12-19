@@ -6,12 +6,14 @@ struct PageStrip: View {
     var model: EditorViewModel
     var axis: Axis
 
-    @State private var middle: Page.ID?
+    @State private var position = ScrollPosition(idType: Page.ID.self)
+    @State private var middle = 0
     /// True while the strip moves because a person drags it. A move by code must not change the
     /// open page.
     @State private var isDragged = false
 
     private static let thickness: CGFloat = 60
+    private static let spacing: CGFloat = 8
 
     private var thumbnail: CGSize {
         let page = model.book.shape.size
@@ -30,30 +32,44 @@ struct PageStrip: View {
             .scrollIndicators(.hidden)
             .contentMargins(axis == .horizontal ? .horizontal : .vertical, max(room / 2, 0), for: .scrollContent)
             .scrollTargetBehavior(.viewAligned(limitBehavior: .never))
-            .scrollPosition(id: $middle, anchor: .center)
-            .onScrollPhaseChange { _, phase in
-                switch phase {
-                case .interacting: isDragged = true
-                case .idle, .animating: isDragged = false
-                default: break
-                }
+            .scrollPosition($position, anchor: .center)
+            .onScrollGeometryChange(for: Int.self) { [axis, step, count = model.book.pages.count] strip in
+                StripPosition.index(
+                    offset: axis == .horizontal ? strip.contentOffset.x + strip.contentInsets.leading
+                        : strip.contentOffset.y + strip.contentInsets.top,
+                    step: step, count: count)
+            } action: { _, index in
+                middle = index
+                if isDragged { openMiddle() }
             }
-        }
-        .onAppear { middle = model.place.pageID }
-        .onChange(of: middle) {
-            if isDragged, let middle, middle != model.place.pageID { model.go(to: middle) }
+            .onScrollPhaseChange { old, phase in
+                isDragged = phase == .interacting || (phase == .decelerating && old == .interacting)
+                if isDragged { openMiddle() }
+            }
+            .onChange(of: proxy.size, initial: true) { position.scrollTo(id: model.place.pageID, anchor: .center) }
         }
         .onChange(of: model.place.pageID) { _, page in
-            if !isDragged { withAnimation(.snappy(duration: 0.2)) { middle = page } }
+            guard !isDragged else { return }
+            withAnimation(.snappy(duration: 0.2)) { position.scrollTo(id: page, anchor: .center) }
         }
         .sensoryFeedback(.selection, trigger: model.place.pageID)
     }
 
+    private var step: CGFloat {
+        (axis == .horizontal ? thumbnail.width : thumbnail.height) + Self.spacing
+    }
+
+    private func openMiddle() {
+        guard model.book.pages.indices.contains(middle) else { return }
+        let page = model.book.pages[middle].id
+        if page != model.place.pageID { model.go(to: page) }
+    }
+
     @ViewBuilder private var pages: some View {
         if axis == .horizontal {
-            LazyHStack(spacing: 8) { items }.frame(maxHeight: .infinity)
+            LazyHStack(spacing: Self.spacing) { items }.frame(maxHeight: .infinity)
         } else {
-            LazyVStack(spacing: 8) { items }.frame(maxWidth: .infinity)
+            LazyVStack(spacing: Self.spacing) { items }.frame(maxWidth: .infinity)
         }
     }
 

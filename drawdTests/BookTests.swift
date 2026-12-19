@@ -169,6 +169,12 @@ nonisolated struct PageFlippingTests {
         #expect(PageFlipping.isNextEnabled(in: book, from: book.pages[718].id))
     }
 
+    @Test func thePageNearestTheMiddleOfTheStripIsOpen() {
+        func index(_ offset: CGFloat) -> Int { StripPosition.index(offset: offset, step: 88, count: 3) }
+        #expect([0, 43, 45, 88, 176].map(index) == [0, 0, 1, 1, 2])
+        #expect([-60, 400].map(index) == [0, 2], "the strip bounces at its ends")
+    }
+
     @Test func aSwipeFlipsOnlyWhenNoPencilOrPalmIsNear() {
         #expect(!InputPolicy.swipeFlips(fingersDraw: true, sincePencil: nil))
         #expect(InputPolicy.swipeFlips(fingersDraw: false, sincePencil: nil))

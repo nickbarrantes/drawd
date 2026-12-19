@@ -81,4 +81,18 @@ final class FlipBookTests: XCTestCase {
         app.buttons["next"].tap()
         expect(strokes: 1, "the background is on the next page too")
     }
+
+    @MainActor
+    func testADragAlongTheStripOpensThePageInTheMiddle() {
+        openNewBook()
+        draw(at: 0.3)
+        app.buttons["next"].tap()
+        for x in [0.4, 0.6] { draw(at: x) }
+        expect(strokes: 2, "page 2")
+        let open = app.buttons["Page 2 of 2"]
+        let start = open.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        start.press(forDuration: 0.02, thenDragTo: start.withOffset(CGVector(dx: open.frame.width, dy: open.frame.height)))
+        expect(strokes: 1, "the strip went back to page 1")
+        XCTAssertTrue(app.buttons["Page 1 of 2"].isSelected)
+    }
 }

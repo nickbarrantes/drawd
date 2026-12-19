@@ -47,7 +47,7 @@ drawing (DRW)
   drawd/Views/Editor/{FlipCanvas,CanvasCoordinator,InkCanvasView,PageCanvasView,PencilSensor}.swift
   drawd/Views/Editor/{EditorView,EditorToolbar,InkPopover,PencilKitTools}.swift
 pages-and-playback (PGE)
-  drawd/Policy/{PageFlipping,PageStack,PlaybackClock,InputPolicy}.swift
+  drawd/Policy/{PageFlipping,PageStack,PlaybackClock,InputPolicy,StripPosition}.swift
   drawd/Services/{PageRenderer,PlaybackTicker}.swift
   drawd/ViewModels/PlaybackViewModel.swift
   drawd/Views/Editor/{PageStrip,PageControls}.swift
