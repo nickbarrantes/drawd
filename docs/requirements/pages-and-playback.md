@@ -9,8 +9,7 @@ The strip of pages, flipping, the onion skin, and playback.
 - **PGE-2** A drag along the strip opens each page that passes the middle.
 - **PGE-3** A tap on a page in the strip opens it.
 - **PGE-4** Next opens the page after the open one.
-- **PGE-5** If the last page is open and has a stroke, Next adds an empty page.
-- **PGE-6** If the last page is open and empty, Next does nothing.
+- **PGE-5** If the last page is open, Next adds an empty page, even after an empty page.
 - **PGE-7** Next is dimmed only when the last page of a full book is open.
 - **PGE-8** When only the Pencil draws, a swipe with one finger goes to the next page or the
   page before.
@@ -28,6 +27,8 @@ The strip of pages, flipping, the onion skin, and playback.
 - **PGE-19** A touch on the page stops playback.
 - **PGE-20** If the screen is late, playback skips pages and keeps its speed.
 - **PGE-21** Play works while the strip still moves after a drag.
+- **PGE-22** The strip moves only along its pages, also after a fold or a rotation.
+- **PGE-23** Next shows a plus when it adds a page, and an arrow when it goes to one.
 
 ## Non-goals
 
@@ -37,3 +38,7 @@ The strip of pages, flipping, the onion skin, and playback.
 ## Open questions
 
 None.
+
+## Retired
+
+- **PGE-6** Next did nothing on an empty last page.

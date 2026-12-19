@@ -37,7 +37,7 @@ nonisolated struct BookEditingTests {
     @Test func aNewPageIsEmptyAndShows() throws {
         let result = try #require(book.after(.addPage(after: ids[0])))
         #expect(result.book.pages.count == 4)
-        #expect(result.book.isEmpty(result.book.pages[1]))
+        #expect(result.book.pages[1].cels.isEmpty)
         #expect(result.place.pageID == result.book.pages[1].id)
     }
 
@@ -141,7 +141,6 @@ nonisolated struct BookEditingTests {
         #expect(address.pageID == nil)
         let drawn = try #require(withBackground.after(.draw(PKDrawing(strokes: [.line()]), address))).book
         for page in drawn.pages { #expect(drawn.visibleCels(on: page).count == 2) }
-        #expect(drawn.isEmpty(Page()), "a background does not fill a page")
     }
 }
 
@@ -151,8 +150,7 @@ nonisolated struct PageFlippingTests {
         #expect(PageFlipping.next(in: book, from: book.pages[0].id) == .go(book.pages[1].id))
         #expect(PageFlipping.next(in: book, from: book.pages[1].id) == .addPage)
         book.pages.append(Page())
-        #expect(PageFlipping.next(in: book, from: book.pages[2].id) == .stay, "the last page is empty")
-        #expect(PageFlipping.isNextEnabled(in: book, from: book.pages[2].id))
+        #expect(PageFlipping.next(in: book, from: book.pages[2].id) == .addPage, "an empty page is a page too")
         #expect(PageFlipping.next(in: book, from: UUID()) == .stay)
     }
 
@@ -165,8 +163,7 @@ nonisolated struct PageFlippingTests {
     @Test func aFullBookGetsNoMorePages() {
         let book = Book.drawn(pages: 720)
         #expect(PageFlipping.next(in: book, from: book.pages[719].id) == .stay)
-        #expect(!PageFlipping.isNextEnabled(in: book, from: book.pages[719].id))
-        #expect(PageFlipping.isNextEnabled(in: book, from: book.pages[718].id))
+        #expect(PageFlipping.next(in: book, from: book.pages[718].id) == .go(book.pages[719].id))
     }
 
     @Test func thePageNearestTheMiddleOfTheStripIsOpen() {

@@ -77,7 +77,7 @@ final class BookStoreTests {
         let loaded = try await store.load(book.id)
         #expect(loaded.unreadableDrawings == [damaged])
         #expect(loaded.cel(at: address).isEmpty)
-        #expect(!loaded.isEmpty(loaded.pages[1]))
+        #expect(!loaded.visibleCels(on: loaded.pages[1]).isEmpty)
         let drawn = try #require(loaded.after(.draw(PKDrawing(strokes: [.line()]), address))).book
         try await store.save(drawn)
         #expect(files.fileExists(atPath: file.path))

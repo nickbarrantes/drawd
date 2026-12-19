@@ -60,7 +60,13 @@ final class EditorViewModel {
     var stack: PageStack { PageStack.make(book, at: place, onionSkin: tools.isOnionSkinOn && !playback.isPlaying) }
     var layer: Layer? { book.layer(place.layerID) }
     var pageNumber: Int { (book.pageIndex(place.pageID) ?? 0) + 1 }
-    var canGoNext: Bool { PageFlipping.isNextEnabled(in: book, from: place.pageID) }
+    /// What Next does now.
+    var nextFlip: PageFlipping.Flip { PageFlipping.next(in: book, from: place.pageID) }
+
+    /// The drawing of a layer on the open page.
+    func cel(on layer: Layer) -> Cel {
+        book.cel(at: book.address(of: BookPlace(pageID: place.pageID, layerID: layer.id)))
+    }
 
     // MARK: Order
 
@@ -129,7 +135,7 @@ final class EditorViewModel {
 
     func next() {
         perform {
-            switch PageFlipping.next(in: self.book, from: self.place.pageID) {
+            switch self.nextFlip {
             case .go(let id): self.show(page: id)
             case .addPage: self.apply(.addPage(after: self.place.pageID))
             case .stay: break

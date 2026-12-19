@@ -47,14 +47,38 @@ struct EditorViewModelTests {
         }
         #expect(model.book.pages.count == 11)
         #expect(model.book.pages.dropLast().map { $0.cels.values.first?.drawing.strokes.count } == (1...10).map { $0 })
-        model.next()
-        #expect(model.book.pages.count == 11, "no second empty page")
         for _ in 0..<20 { model.undo() }
         #expect(model.book.isBlank)
         #expect(model.book.pages.count == 1)
         #expect(!model.history.canUndo)
         for _ in 0..<20 { model.redo() }
         #expect(model.book.pages.count == 11)
+    }
+
+    @Test func pagesCanBeAddedBeforeAnyDrawing() {
+        let model = EditorViewModel.test()
+        for _ in 0..<3 {
+            #expect(model.nextFlip == .addPage)
+            model.next()
+        }
+        #expect(model.book.pages.count == 4)
+        #expect(model.pageNumber == 4)
+        model.previous()
+        #expect(model.nextFlip == .go(model.book.pages[3].id))
+    }
+
+    @Test func everyLayerHasItsOwnPicture() throws {
+        let model = EditorViewModel.test(.drawn(pages: 2))
+        let drawing = try #require(model.layer)
+        model.edit(.addBackgroundLayer)
+        let background = try #require(model.layer)
+        #expect(model.cel(on: background).isEmpty)
+        _ = model.inkChanged(line, at: model.address)
+        #expect(model.cel(on: background) == model.cel)
+        #expect(model.cel(on: drawing) == model.book.pages[0].cels[drawing.id])
+        model.next()
+        #expect(model.cel(on: background) == model.cel, "the background is the same on every page")
+        #expect(model.cel(on: drawing) == model.book.pages[1].cels[drawing.id])
     }
 
     @Test func actionsThatWaitRunInOrder() async {

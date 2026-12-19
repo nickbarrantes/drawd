@@ -7,7 +7,15 @@ struct LayersPopover: View {
     @State private var renamed: Layer?
     @State private var name = ""
 
+    private static let box = CGSize(width: 72, height: 54)
+
     private var layers: [Layer] { model.book.layers.reversed() }
+
+    private var thumbnail: CGSize {
+        let page = model.book.shape.size
+        let scale = min(Self.box.width / page.width, Self.box.height / page.height)
+        return CGSize(width: page.width * scale, height: page.height * scale)
+    }
 
     var body: some View {
         NavigationStack {
@@ -30,7 +38,7 @@ struct LayersPopover: View {
                 }
             }
         }
-        .frame(minWidth: 320, minHeight: 360)
+        .frame(minWidth: 320, idealWidth: 390, minHeight: 360)
         .presentationDetents([.medium, .large])
         .alert("Delete This Layer?", isPresented: isShown($deleted), presenting: deleted) { layer in
             Button("Delete", role: .destructive) { model.edit(.deleteLayer(layer.id)) }
@@ -55,7 +63,11 @@ struct LayersPopover: View {
             .accessibilityLabel(layer.isVisible ? "Hide" : "Show")
 
             Button { model.select(layer: layer.id) } label: {
-                HStack {
+                HStack(spacing: 12) {
+                    PagePicture(renderer: model.renderer, cels: [model.cel(on: layer)].filter { !$0.isEmpty },
+                                page: model.book.shape.size, size: thumbnail, isOpen: layer.id == model.place.layerID)
+                        .opacity(layer.isVisible ? 1 : 0.4)
+                        .frame(width: Self.box.width)
                     VStack(alignment: .leading) {
                         Text(layer.name)
                         if layer.isBackground {
@@ -67,6 +79,7 @@ struct LayersPopover: View {
                 }
                 .contentShape(.rect)
             }
+            .accessibilityValue(model.cel(on: layer).isEmpty ? Text("Empty") : Text(verbatim: ""))
             .accessibilityAddTraits(layer.id == model.place.layerID ? .isSelected : [])
         }
         .buttonStyle(.plain)

@@ -25,6 +25,8 @@ What a book is: its pages, its layers, its limits, and undo.
 - **BOK-15** A page or layer change waits until the last stroke is in the book.
 - **BOK-16** In the list of layers, a long press and a drag move a layer, and a swipe shows "Rename"
   and "Delete". A long press opens no menu.
+- **BOK-17** In the list of layers, each layer shows its own drawing on the open page. The picture of a
+  hidden layer is faint.
 
 ## Non-goals
 

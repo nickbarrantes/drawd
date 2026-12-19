@@ -39,7 +39,7 @@ book-model (BOK)
   drawd/Models/{Book,Cel}.swift
   drawd/Policy/{BookEditing,UndoHistory}.swift
   drawd/ViewModels/EditorViewModel.swift
-  drawd/Views/Editor/LayersPopover.swift
+  drawd/Views/Editor/{LayersPopover,PagePicture}.swift
 drawing (DRW)
   drawd/Models/{Cel,PageShape,DrawingTool}.swift
   drawd/Policy/{CanvasSettling,InputPolicy,PencilToolSwitch,StrokeRecoloring,PageStack}.swift
@@ -50,7 +50,7 @@ pages-and-playback (PGE)
   drawd/Policy/{PageFlipping,PageStack,PlaybackClock,InputPolicy,StripPosition}.swift
   drawd/Services/{PageRenderer,PlaybackTicker}.swift
   drawd/ViewModels/PlaybackViewModel.swift
-  drawd/Views/Editor/{PageStrip,PageControls}.swift
+  drawd/Views/Editor/{PageStrip,PageControls,PagePicture}.swift
 shelf-and-storage (SHF)
   drawd/Policy/SaveTiming.swift
   drawd/Services/BookStore.swift

@@ -2,10 +2,8 @@
 
 ## Status
 
-**The MVP is built** on `feature/the-book`: pages, the strip, onion skin, playback, holds, layers,
-the shelf, saving, and sharing as a GIF or a video. The branch starts from `feature/first-page`,
-which starts from `docs/session-handoff`. Nothing is merged to `main`, and there is no pull request.
-Ask the user before either.
+**The MVP is built** and merged to `main`: pages, the strip, onion skin, playback, holds, layers, the
+shelf, saving, and sharing as a GIF or a video.
 
 - Rules for this repo: `CLAUDE.md`. What the app does: `docs/requirements/`. What is left:
   `BACKLOG.md`.
@@ -33,6 +31,10 @@ Ask the user before either.
 
 ## Learned on screen, not from unit tests
 
+- A swipe recognizer takes a sideways line from a finger that draws, even when the swipe does
+  nothing. So it is off while fingers draw.
+- A scroll view that changes its axis keeps the bounce of its first axis. So a fold makes a new
+  strip.
 - PencilKit merges two versions of one drawing. So a canvas always gets a new `PKDrawing`.
 - A `PKCanvasView` takes touches even when user interaction is off.
 - PencilKit puts the accessibility element of a stroke in the wrong place when the page is zoomed.
@@ -48,7 +50,10 @@ Ask the user before either.
 - The app is for the user, or a hobbyist. A simple tool that gets out of the way.
 - The MVP must feel like a flip book more than anything.
 - Strokes stay live PencilKit strokes. Fill is out of the first draft.
-- No approval of plans for the MVP. Commits and pushes are allowed.
+- No approval of plans for the MVP. Commits, merges to `main`, and pushes are allowed.
+- "Coming along nicely" after the first try of the MVP on the device (2026-12-18). Three points came
+  back, and all are done: add a page after an empty one, show what is on each layer, and no sideways
+  movement of the strip.
 
 **Known here:** this Mac has no git name or email. Use the identity of the earlier commits for
 each commit, or ask the user to set it.

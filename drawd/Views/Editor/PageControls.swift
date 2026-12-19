@@ -11,15 +11,24 @@ struct PageControls: View {
             stack {
                 button("Play", "play.fill", id: "play", isOn: model.playback.isPlaying) { model.togglePlayback() }
                     .disabled(model.book.pages.count < 2)
-                PageStrip(model: model, axis: axis)
-                button("Next Page", axis == .horizontal ? "chevron.forward" : "chevron.down", id: "next") { model.next() }
-                    .disabled(!model.canGoNext)
+                // A new strip for each direction. A scroll view keeps the bounce of the direction it
+                // was made with, so after a fold the old one moves sideways.
+                PageStrip(model: model, axis: axis).id(axis)
+                next(axis)
             }
             .frame(width: proxy.size.width, height: proxy.size.height)
         }
         .background(Color(.secondarySystemBackground))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("controls")
+    }
+
+    /// The plus shows that there is no next page yet, and that the tap makes one.
+    @ViewBuilder private func next(_ axis: Axis) -> some View {
+        let isNew = model.nextFlip == .addPage
+        button(isNew ? "Add Page" : "Next Page",
+               isNew ? "plus" : axis == .horizontal ? "chevron.forward" : "chevron.down", id: "next") { model.next() }
+            .disabled(model.nextFlip == .stay)
     }
 
     private func button(_ title: LocalizedStringKey, _ symbol: String, id: String, isOn: Bool = false,

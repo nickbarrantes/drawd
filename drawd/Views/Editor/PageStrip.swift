@@ -141,15 +141,9 @@ private struct PageThumbnail: View {
     var hold: Int
     var isOpen: Bool
 
-    @State private var picture: CGImage?
-    @Environment(\.displayScale) private var scale
-
     var body: some View {
         ZStack(alignment: .bottomTrailing) {
-            Color.white
-            if let picture, !cels.isEmpty {
-                Image(decorative: picture, scale: scale).resizable()
-            }
+            PagePicture(renderer: renderer, cels: cels, page: page, size: size, isOpen: isOpen)
             if hold > 1 {
                 Text("×\(hold)")
                     .font(.caption2.weight(.semibold).monospacedDigit())
@@ -159,19 +153,6 @@ private struct PageThumbnail: View {
                     .padding(3)
             }
         }
-        .frame(width: size.width, height: size.height)
-        .clipShape(.rect(cornerRadius: 5))
-        .overlay {
-            RoundedRectangle(cornerRadius: 5)
-                .strokeBorder(isOpen ? AnyShapeStyle(.tint) : AnyShapeStyle(.gray.opacity(0.4)), lineWidth: isOpen ? 3 : 1)
-        }
         .contentShape(.rect)
-        .task(id: cels.map(\.revision)) {
-            guard !cels.isEmpty else { return }
-            let pixels = CGSize(width: (size.width * scale).rounded(), height: (size.height * scale).rounded())
-            if let picture = await renderer.picture(of: cels, page: page, size: pixels, cached: true), !Task.isCancelled {
-                self.picture = picture
-            }
-        }
     }
 }

@@ -88,9 +88,6 @@ nonisolated extension Book {
         layers.filter(\.isVisible).map { cel(of: $0, on: page) }.filter { !$0.isEmpty }
     }
 
-    /// No drawing layer has a stroke on the page, not even a hidden one.
-    func isEmpty(_ page: Page) -> Bool { page.cels.values.allSatisfy(\.isEmpty) }
-
     func hasInk(_ layer: Layer) -> Bool {
         if case .background(let cel) = layer.kind { return !cel.isEmpty }
         return pages.contains { $0.cels[layer.id]?.isEmpty == false }
