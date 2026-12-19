@@ -1,0 +1,65 @@
+import XCTest
+
+/// Only a real touch shows how PencilKit joins a new stroke to the drawing on a canvas, so no
+/// unit test can do these.
+final class FlipBookTests: XCTestCase {
+    private var app: XCUIApplication!
+
+    override func setUpWithError() throws {
+        continueAfterFailure = false
+    }
+
+    @MainActor
+    private func openNewBook() {
+        app = XCUIApplication()
+        app.launch()
+        let newBook = app.buttons["new-book"]
+        if newBook.waitForExistence(timeout: 3) { newBook.tap() }
+        XCTAssertTrue(page.waitForExistence(timeout: 5))
+    }
+
+    @MainActor private var page: XCUIElement { app.descendants(matching: .any)["page"].firstMatch }
+
+    @MainActor
+    private func draw(at x: CGFloat) {
+        page.coordinate(withNormalizedOffset: CGVector(dx: x, dy: 0.45))
+            .press(forDuration: 0.05, thenDragTo: page.coordinate(withNormalizedOffset: CGVector(dx: x, dy: 0.55)))
+    }
+
+    @MainActor
+    private func expect(strokes: Int, _ message: String, line: UInt = #line) {
+        let isRight = expectation(for: NSPredicate(format: "value BEGINSWITH %@", "\(strokes) "), evaluatedWith: page)
+        XCTAssertEqual(XCTWaiter().wait(for: [isRight], timeout: 5), .completed,
+                       "\(message): \(String(describing: page.value))", line: line)
+    }
+
+    @MainActor
+    func testEveryPageKeepsItsOwnInk() {
+        openNewBook()
+        draw(at: 0.2)
+        expect(strokes: 1, "page 1")
+        for number in 2...4 {
+            app.buttons["next"].tap()
+            expect(strokes: 0, "page \(number) is new")
+            draw(at: 0.2 + 0.15 * CGFloat(number - 1))
+            expect(strokes: 1, "page \(number) has its own stroke only")
+        }
+
+        app.buttons["undo"].tap()
+        expect(strokes: 0, "undo takes the stroke away")
+        draw(at: 0.5)
+        expect(strokes: 1, "a new stroke does not bring the old one back")
+
+        app.buttons["play"].tap()
+        app.buttons["play"].tap()
+        expect(strokes: 1, "the same page shows after playback")
+
+        app.buttons["close"].tap()
+        let book = app.buttons["book"].firstMatch
+        XCTAssertTrue(book.waitForExistence(timeout: 5))
+        book.tap()
+        XCTAssertTrue(page.waitForExistence(timeout: 5))
+        expect(strokes: 1, "page 1 after the book opens again")
+        XCTAssertTrue(app.buttons["Page 1 of 4"].exists)
+    }
+}

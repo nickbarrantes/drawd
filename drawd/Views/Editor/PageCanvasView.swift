@@ -44,6 +44,7 @@ final class PageCanvasView: UIView {
         ink.contentInsetAdjustmentBehavior = .never
         ink.panGestureRecognizer.minimumNumberOfTouches = 2
         ink.accessibilityIdentifier = "page"
+        ink.accessibilityLabel = String(localized: "Page")
 
         desk.isUserInteractionEnabled = false
         [paper, ink, desk].forEach(addSubview)
@@ -71,7 +72,7 @@ final class PageCanvasView: UIView {
             return
         }
         let picture = pictures[slot] ?? addPicture(slot)
-        picture.drawing = drawing
+        picture.drawing = drawing.unrelated
     }
 
     private func addPicture(_ slot: Slot) -> PictureCanvasView {

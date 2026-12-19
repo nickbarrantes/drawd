@@ -123,8 +123,10 @@ final class CanvasCoordinator: NSObject, PKCanvasViewDelegate, LiveCanvas {
         collectInk()
         guard let next else { return }
         self.next = nil
-        loaded = (next.address, next.cel.revision, next.cel.drawing)
-        view.ink.drawing = next.cel.drawing
+        let drawing = next.cel.drawing.unrelated
+        loaded = (next.address, next.cel.revision, drawing)
+        view.ink.drawing = drawing
+        view.ink.accessibilityValue = String(localized: "\(drawing.strokes.count) strokes")
         let selection = next.selection.intersection(next.cel.drawing.strokes.map(\.id))
         if !selection.isEmpty { view.ink.selection = selection }
     }
@@ -147,6 +149,7 @@ final class CanvasCoordinator: NSObject, PKCanvasViewDelegate, LiveCanvas {
         let drawing = view.ink.drawing
         let revision = onDrawing(loaded.address, drawing) ?? loaded.revision
         self.loaded = (loaded.address, revision, drawing)
+        view.ink.accessibilityValue = String(localized: "\(drawing.strokes.count) strokes")
         // A version that waits was made before this stroke, so it would remove the stroke.
         if next?.address == loaded.address { next = nil }
     }

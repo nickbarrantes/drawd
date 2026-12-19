@@ -1,6 +1,13 @@
 import PencilKit
 import UIKit
 
+nonisolated extension PKDrawing {
+    /// The same strokes in a drawing that PencilKit does not know. A canvas merges two versions
+    /// of one drawing: load an older version, draw, and the newer strokes come back. So a canvas
+    /// must never get a drawing that it, or another canvas, made.
+    var unrelated: PKDrawing { PKDrawing(strokes: strokes) }
+}
+
 /// The live ink. PencilKit's own undo is off, because it could undo a stroke on a page that is
 /// no longer showing.
 final class InkCanvasView: PKCanvasView {

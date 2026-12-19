@@ -5,16 +5,19 @@ final class LaunchTests: XCTestCase {
         continueAfterFailure = false
     }
 
+    /// LAY-5, LAY-6. The other tools can be in the overflow menu on a small display.
     @MainActor
-    func testTheAppLaunchesWithEveryToolInReach() {
+    func testTheMostUsedControlsAreInReach() {
         let app = XCUIApplication()
         app.launch()
         XCTAssertEqual(app.state, .runningForeground)
+        let newBook = app.buttons["new-book"]
+        if newBook.waitForExistence(timeout: 3) { newBook.tap() }
 
-        for name in ["tool-pen", "tool-pencil", "tool-marker", "tool-eraser", "tool-lasso", "ink"] {
-            let tool = app.descendants(matching: .any)[name].firstMatch
-            XCTAssertTrue(tool.waitForExistence(timeout: 5), name)
-            XCTAssertTrue(tool.isHittable, name)
+        for name in ["close", "undo", "tool-pen", "tool-eraser", "ink", "play", "next", "page"] {
+            let control = app.descendants(matching: .any)[name].firstMatch
+            XCTAssertTrue(control.waitForExistence(timeout: 5), name)
+            XCTAssertTrue(control.isHittable, name)
         }
 
         let picture = XCTAttachment(screenshot: app.screenshot())
